@@ -507,7 +507,7 @@ export const ANCHORS: Record<string, AnchorProfile> = {
             },
             'accurate-docs': {
                 status: 'partial',
-                note: 'Mostly match the wire; residual gaps in the ramp-off Stellar address shape, the Colombia bank list, and Brazil’s required fields',
+                note: 'Mostly match the wire; residual gaps in the ramp-off Stellar address shape, the Colombia bank list, and whether ramp-off destination.network is required',
             },
             'high-fidelity-sandbox': {
                 status: 'met',
@@ -524,7 +524,7 @@ export const ANCHORS: Record<string, AnchorProfile> = {
         }),
         knownIssues: [
             {
-                text: 'Argentina and Colombia sandbox onboarding only accept Manteca’s seeded test identities, each single-use. Brazil accepts any valid CPF.',
+                text: 'In the Argentina sandbox, about half of identity-document uploads stay IN_PROGRESS indefinitely, with no rejection reason, so that user never becomes ACTIVE (seen December 2026). Onboard a new user to retry.',
             },
             {
                 text: 'Argentina onboarding requires an identity-document upload (plus a selfie where requested) before the account can operate. Brazil and Colombia require one once cumulative amounts pass a threshold.',
@@ -545,7 +545,7 @@ export const ANCHORS: Record<string, AnchorProfile> = {
                 text: 'Ramp creation is idempotent on externalId, so the app reuses one per attempt and retries safely. A failed stage is retried by Manteca for several minutes before the ramp is cancelled.',
             },
             {
-                text: 'In sandbox, the off-ramp’s fiat payout can stall at the withdraw stage after the USDC is received and sold.',
+                text: 'In sandbox, Brazil’s off-ramp PIX payout can stall at the withdraw stage after the USDC is received and sold. Argentina’s payout completes.',
             },
             {
                 text: 'Each user gets a per-user muxed Stellar deposit address with no separate memo.',

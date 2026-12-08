@@ -946,6 +946,33 @@ describe('MantecaClient', () => {
             expect(dest.exchange).toBe('BRAZIL');
             expect(dest.asset).toBe('BRL');
         });
+
+        it('drops a placeholder "undefined undefined" recipient name (sandbox CVU lookup)', async () => {
+            // Verified 2026-12-08: the sandbox resolves an Argentine CVU with
+            // recipientName "undefined undefined".
+            server.use(
+                http.get(
+                    `${BASE_URL}/crypto/v2/info/withdraw-destination/0000633600000000004088`,
+                    () =>
+                        HttpResponse.json({
+                            exchange: 'ARGENTINA',
+                            asset: 'ARS',
+                            destination: '0000633600000000004088',
+                            recipientName: 'undefined undefined',
+                            recipientLegalId: '30*******43',
+                            accountType: 'CVU',
+                        }),
+                ),
+            );
+            const dest = await createClient().getWithdrawDestinationInfo(
+                '0000633600000000004088',
+                'ARGENTINA',
+            );
+            expect(dest.valid).toBe(true);
+            expect(dest.name).toBeUndefined();
+            expect(dest.legalId).toBe('30*******43');
+            expect(dest.accountType).toBe('CVU');
+        });
     });
 
     describe('error handling', () => {

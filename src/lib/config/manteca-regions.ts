@@ -10,6 +10,7 @@
  */
 
 import type { MantecaExchange } from '#lib/anchors/manteca/index.ts';
+import { generateCuit } from '#lib/utils/cuit.ts';
 
 export interface MantecaFlowRegion {
     id: string;
@@ -34,7 +35,10 @@ export interface MantecaFlowRegion {
      * account (Colombia: account number + bankCode + accountType).
      */
     destinationKind: 'key' | 'bank';
-    /** Sandbox test legal ID for "Fill test data" (empty where unknown). */
+    /**
+     * Fixed sandbox test legal ID for "Fill test data". Empty where the sandbox
+     * accepts any valid ID instead; see {@link sandboxLegalId}.
+     */
     testLegalId: string;
     /**
      * Manteca legal entity for the sandbox `create-deposit` action, set only
@@ -119,4 +123,20 @@ export const MANTECA_REGIONS: Record<string, MantecaFlowRegion> = {
 /** Resolve a `?region=` value to a Manteca flow region (defaults to Brazil). */
 export function getMantecaFlowRegion(region: string | null | undefined): MantecaFlowRegion {
     return (region && MANTECA_REGIONS[region]) || MANTECA_REGIONS.brazil;
+}
+
+/**
+ * Legal ID for "Fill test data". Brazil uses its fixed sandbox CPF. The AR and
+ * CO sandboxes accept any well-formed ID (verified 2026-12-08), so those get a
+ * fresh one each time, which avoids Manteca's legalId dedupe on reuse.
+ */
+export function sandboxLegalId(region: MantecaFlowRegion): string {
+    if (region.testLegalId) return region.testLegalId;
+    if (region.exchange === 'ARGENTINA') return generateCuit();
+    if (region.exchange === 'COLOMBIA') {
+        const digits = 8 + Math.floor(Math.random() * 3);
+        const min = 10 ** (digits - 1);
+        return String(min + Math.floor(Math.random() * 9 * min));
+    }
+    return '';
 }

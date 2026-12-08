@@ -3,7 +3,7 @@
     import { page } from '$app/state';
     import { resolve } from '$app/paths';
     import { PUBLIC_STELLAR_NETWORK, PUBLIC_USDC_ISSUER } from '$app/env/public';
-    import { getMantecaFlowRegion } from '#lib/config/manteca-regions.ts';
+    import { getMantecaFlowRegion, sandboxLegalId } from '#lib/config/manteca-regions.ts';
     import { isValidCuit } from '#lib/utils/cuit.ts';
     import { isValidCpf } from '#lib/utils/cpf.ts';
     import { walletStore } from '#lib/stores/wallet.svelte.ts';
@@ -190,7 +190,7 @@
     }
 
     function fillTestData() {
-        cpf = fr.testLegalId;
+        cpf = sandboxLegalId(fr);
         surname = 'SILVA';
         phoneNumber = '11999999999';
         nationality = fr.nationalityDefault;
@@ -337,7 +337,8 @@
                     }
                 }
             }
-            error = 'Identity uploaded — still awaiting verification. Try again shortly.';
+            error =
+                'Identity uploaded, but Manteca is still verifying it. In the sandbox some verifications never finish; if this persists, start over with a new email and ID.';
         } catch (err) {
             error = err instanceof Error ? err.message : 'Failed to upload identity document';
         } finally {

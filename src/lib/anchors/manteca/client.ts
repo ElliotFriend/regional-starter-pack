@@ -489,7 +489,7 @@ export class MantecaClient {
             );
             return {
                 address: response.destination ?? response.address ?? destination,
-                name: response.recipientName ?? response.name,
+                name: recipientName(response.recipientName ?? response.name),
                 legalId: response.recipientLegalId ?? response.legalId,
                 accountType: response.accountType,
                 exchange: response.exchange,
@@ -593,6 +593,17 @@ export class MantecaClient {
  * PUT image bytes to a Manteca presigned upload URL with its signed
  * `Content-Type`. The PUT does NOT carry the Manteca API key.
  */
+/**
+ * Normalize a resolved recipient name. The sandbox (verified 2026-12-08)
+ * resolves an Argentine CVU with the placeholder `"undefined undefined"`;
+ * treat that, or any blank name, as no name.
+ */
+function recipientName(name: string | undefined): string | undefined {
+    const trimmed = name?.trim();
+    if (!trimmed || /^(undefined\s*)+$/.test(trimmed)) return undefined;
+    return trimmed;
+}
+
 async function putPresigned(url: string, file: UploadIdentityImageArgs['file']): Promise<void> {
     const contentType = new URL(url).searchParams.get('Content-Type') ?? 'application/octet-stream';
     const res = await fetch(url, {

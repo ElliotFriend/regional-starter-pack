@@ -5,33 +5,38 @@ crypto fiat on/off-ramp API. Copy `client.ts`, `types.ts`, and `index.ts`
 together into any TypeScript project — the only external dependency is
 `@stellar/stellar-sdk` (used to validate Stellar public keys).
 
-> **Status: Brazil sandbox-verified end-to-end (on-ramp + off-ramp); Argentina +
-> Colombia built, unverified — June 2026.** Built from Manteca's published API reference
-> ([developers.manteca.dev](https://developers.manteca.dev), markdown mirror +
-> `llms.txt` index), then verified against the live sandbox (Brazil). The notes
-> below are Brazil-specific unless stated; see **What it does** for the
-> multi-region status.
-> Confirmed working: price/quote, onboarding (`{user, person}` envelope; sandbox
-> test CPF `40360893821`, name-mocked KYC), user fetch (per-user muxed Stellar
-> address, no memo), ramp-on synthetic + PIX QR deposit instructions. The sandbox
-> **auto-detects PIX (BR) and BRE-B (CO) QR deposits (~15s)** and auto-converts
-> to USDC. Argentina's static CVU deposit is credited with
-> `createSandboxDeposit` (`POST /crypto/v2/sandbox-actions/create-deposit`), which
-> only supports static addresses. **Both Stellar legs settle end-to-end**
-> (re-verified September 2026): the
-> on-ramp delivers real testnet USDC on-chain to the user's Stellar address, and
-> the off-ramp detects the inbound on-chain USDC payment and sells it. The mocked
-> fiat payout that follows has reached `COMPLETED` in earlier runs but can stall
-> at the withdraw stage (seen September 2026). The earlier sandbox Stellar-settlement gap (withdraw failed
-> with no broadcast; inbound deposit undetected) was fixed by Manteca (June 2026);
-> issuer mismatch was never the cause — the pooled sandbox account trustlines the
-> same Circle testnet USDC (`GBBD47IF…`). Only the fiat legs auto-mock. Several wire
-> shapes were
-> corrected against the sandbox (nested `effectivePrice`, the onboarding envelope,
-> the PIX deposit object, `sex` F/M/X). Off-ramp wire: ramp-off → per-network
-> `details.depositAddresses.{NETWORK}.address` — for Stellar use the `STELLAR`
-> entry (muxed `M…`), NOT the `depositAddress` scalar (Manteca fills it with the
-> EVM address). See `knownIssues` in `src/lib/config/anchors.ts`.
+> **Status: Brazil, Argentina, and Colombia sandbox-verified (re-verified for
+> Brazil and Argentina in December 2026).** Built from Manteca's published API
+> reference ([developers.manteca.dev](https://developers.manteca.dev), markdown
+> mirror + `llms.txt` index), then checked against the live sandbox. Docs pages
+> carry an `updatedAt` frontmatter date, which is the quickest way to spot
+> changes (Manteca publishes no changelog).
+>
+> - **Both Stellar legs settle end to end.** The on-ramp delivers real testnet
+>   USDC to the user's Stellar address, and the off-ramp detects the inbound
+>   on-chain payment to the per-user muxed `M…` address and sells it. The pooled
+>   sandbox accounts trustline the same Circle testnet USDC (`GBBD47IF…`).
+> - **Fiat legs are mocked.** The sandbox auto-detects PIX (BR) and BRE-B (CO)
+>   QR deposits. Argentina's static CVU deposit is credited with
+>   `createSandboxDeposit` (`POST /crypto/v2/sandbox-actions/create-deposit`).
+>   Argentina's payout completes; Brazil's PIX payout can stall at the withdraw
+>   stage (still `PENDING` in December 2026).
+> - **Test identities.** Argentina and Colombia accept any well-formed ID (a
+>   checksum-valid CUIT, or an 8 to 10 digit cédula; verified December 2026),
+>   as Brazil did for CPFs in September. Every random CUIT maps to the same
+>   canned person. "Fill test data" generates a fresh ID for AR/CO and uses the
+>   sandbox CPF `12345678909` for Brazil.
+> - **Argentina identity validation is flaky.** After the FRONT/BACK document
+>   upload, about half of new users stay at `IDENTITY_VALIDATION: IN_PROGRESS`
+>   indefinitely, with no rejection reason; re-uploading doesn't help. Onboard
+>   a new user instead.
+> - **Wire shapes we corrected** against the sandbox: nested `effectivePrice`,
+>   the `{user, person}` onboarding envelope, the PIX/BRE-B QR deposit object,
+>   and `sex` F/M/X. For a ramp-off, pay the `details.depositAddresses.STELLAR`
+>   entry (muxed `M…`), NOT the `depositAddress` scalar (Manteca fills it with
+>   the EVM address). A sandbox CVU lookup returns the recipient name
+>   `"undefined undefined"`, which the client drops (December 2026). See
+>   `knownIssues` in `src/lib/config/anchors.ts`.
 
 ## What it does
 
@@ -58,12 +63,9 @@ serves ~9 other markets (Mexico SPEI, Chile, Peru, Philippines InstaPay, etc.)
 that the client's `against`-currency + destination shape generalize to but the
 demo app does not yet wire.
 
-> **Verification status:** Brazil is sandbox-verified end-to-end (both Stellar
-> legs settle — see above). **Argentina + Colombia are built but NOT
-> sandbox-verified** — the CVU/BRE-B deposit-instruction and destination wire
-> shapes are unconfirmed (the on-ramp deposit renderer falls back to generic
-> fields), and we lack AR (CUIT) / CO (CC) sandbox test identities. See
-> `docs/manteca-multiregion-plan.md`, Phase 4.
+> **Verification status:** all three regions have run a sandbox ramp. Brazil
+> and Argentina were re-run on both legs in December 2026; Colombia (BRE-B QR
+> on-ramp, structured bank-account off-ramp) was not re-run then.
 
 ## Auth model
 

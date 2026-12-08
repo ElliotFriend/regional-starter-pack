@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
+import { isValidCuit } from '#lib/utils/cuit.ts';
 import {
     MANTECA_REGIONS,
     getMantecaFlowRegion,
+    sandboxLegalId,
     CO_BANKS,
     CO_ACCOUNT_TYPES,
 } from '#lib/config/manteca-regions.ts';
@@ -64,5 +66,26 @@ describe('getMantecaFlowRegion', () => {
     it('resolves argentina + colombia', () => {
         expect(getMantecaFlowRegion('argentina').id).toBe('argentina');
         expect(getMantecaFlowRegion('colombia').id).toBe('colombia');
+    });
+});
+
+describe('sandboxLegalId', () => {
+    it('uses the fixed sandbox CPF for brazil', () => {
+        expect(sandboxLegalId(MANTECA_REGIONS.brazil)).toBe('12345678909');
+    });
+
+    it('generates a fresh checksum-valid CUIT for argentina', () => {
+        // Any valid CUIT onboards in the AR sandbox (verified 2026-12-08); a fresh
+        // one each time avoids the legalId dedupe on reuse.
+        const a = sandboxLegalId(MANTECA_REGIONS.argentina);
+        const b = sandboxLegalId(MANTECA_REGIONS.argentina);
+        expect(isValidCuit(a)).toBe(true);
+        expect(isValidCuit(b)).toBe(true);
+        expect(a).not.toBe(b);
+    });
+
+    it('generates a fresh 8-10 digit cédula for colombia', () => {
+        const id = sandboxLegalId(MANTECA_REGIONS.colombia);
+        expect(id).toMatch(/^[1-9]\d{7,9}$/);
     });
 });

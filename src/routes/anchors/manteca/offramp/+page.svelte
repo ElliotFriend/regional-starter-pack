@@ -5,6 +5,7 @@
     import { PUBLIC_STELLAR_NETWORK, PUBLIC_USDC_ISSUER } from '$app/env/public';
     import {
         getMantecaFlowRegion,
+        sandboxLegalId,
         CO_BANKS,
         CO_ACCOUNT_TYPES,
     } from '#lib/config/manteca-regions.ts';
@@ -213,7 +214,7 @@
     }
 
     function fillTestData() {
-        cpf = fr.testLegalId;
+        cpf = sandboxLegalId(fr);
         surname = 'SILVA';
         phoneNumber = '11999999999';
         nationality = fr.nationalityDefault;
@@ -359,7 +360,8 @@
                     }
                 }
             }
-            error = 'Identity uploaded — still awaiting verification. Try again shortly.';
+            error =
+                'Identity uploaded, but Manteca is still verifying it. In the sandbox some verifications never finish; if this persists, start over with a new email and ID.';
         } catch (err) {
             error = err instanceof Error ? err.message : 'Failed to upload identity document';
         } finally {
