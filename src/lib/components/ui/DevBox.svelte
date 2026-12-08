@@ -33,8 +33,10 @@
                             href={item.link}
                             target="_blank"
                             rel="external noopener noreferrer"
-                            class="text-indigo-400 hover:text-indigo-300">{item.text}</a
+                            class="text-indigo-400 hover:text-indigo-300"
                         >
+                            {item.text}
+                        </a>
                     {:else}
                         <span>{item.text}</span>
                     {/if}

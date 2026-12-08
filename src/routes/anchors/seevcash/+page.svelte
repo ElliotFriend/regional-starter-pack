@@ -68,8 +68,10 @@
                                 href={item.link}
                                 target="_blank"
                                 rel="noopener"
-                                class="text-indigo-600 hover:underline">↗</a
+                                class="text-indigo-600 hover:underline"
                             >
+                                ↗
+                            </a>
                         {/if}
                     </li>
                 {/each}

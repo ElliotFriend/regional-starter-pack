@@ -569,9 +569,9 @@
 <div class="mx-auto max-w-2xl px-4 py-8">
     <header class="mb-6 flex items-center justify-between">
         <div>
-            <a href={resolve('anchors/manteca')} class="text-sm text-indigo-600 hover:underline"
-                >← Manteca</a
-            >
+            <a href={resolve('anchors/manteca')} class="text-sm text-indigo-600 hover:underline">
+                ← Manteca
+            </a>
 
             <h1 class="mt-1 text-2xl font-semibold text-gray-900">
                 Off-Ramp ({tokenSymbol} → {fiatCurrency})
@@ -665,9 +665,9 @@
                             : 'border-gray-300 focus:border-indigo-500'}"
                     />
                     {#if legalIdInvalid}
-                        <span class="mt-1 block text-xs text-red-600"
-                            >Invalid {fr.legalIdLabel}.</span
-                        >
+                        <span class="mt-1 block text-xs text-red-600">
+                            Invalid {fr.legalIdLabel}.
+                        </span>
                     {/if}
                 </label>
             {/if}
@@ -839,8 +839,9 @@
                 </label>
 
                 <label class="mt-4 block">
-                    <span class="text-sm font-medium text-gray-700">Document — back (optional)</span
-                    >
+                    <span class="text-sm font-medium text-gray-700">
+                        Document — back (optional)
+                    </span>
                     <input
                         type="file"
                         accept="image/*"

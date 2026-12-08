@@ -132,17 +132,18 @@
 
                                 <div class="mt-4 grid gap-4 text-sm sm:grid-cols-2">
                                     <div>
-                                        <span class="font-medium text-gray-700">Payment Rails:</span
-                                        >
+                                        <span class="font-medium text-gray-700">
+                                            Payment Rails:
+                                        </span>
                                         <span class="text-gray-500">
                                             {capability.paymentRails.join(', ').toUpperCase()}
                                         </span>
                                     </div>
                                     <div>
                                         <span class="font-medium text-gray-700">Tokens:</span>
-                                        <span class="text-gray-500"
-                                            >{capability.tokens.join(', ')}</span
-                                        >
+                                        <span class="text-gray-500">
+                                            {capability.tokens.join(', ')}
+                                        </span>
                                     </div>
                                 </div>
                             {/if}
@@ -167,8 +168,9 @@
             <a
                 href={resolve('regions')}
                 class="text-sm font-medium text-indigo-600 hover:text-indigo-800"
-                >← Back to Regions</a
             >
+                ← Back to Regions
+            </a>
         </div>
     </div>
 {/if}

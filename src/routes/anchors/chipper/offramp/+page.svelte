@@ -328,9 +328,9 @@
         <section class="mt-6 rounded-lg border border-gray-200 bg-white p-6">
             <p class="mb-4 text-sm text-gray-700">
                 Paying out to <span class="font-medium">{recipientName ?? destination}</span>
-                {#if recipientName}<span class="text-gray-500"
-                        >({method?.name} · {destination})</span
-                    >{/if}
+                {#if recipientName}<span class="text-gray-500">
+                        ({method?.name} · {destination})
+                    </span>{/if}
             </p>
             <TrustlineStatus
                 {stellarAsset}

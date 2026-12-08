@@ -48,9 +48,9 @@
                 <p class="font-medium">{activeRegion.currency}</p>
             </div>
             <div>
-                <span class="text-gray-500"
-                    >{activeCapability.paymentRails.length > 1 ? 'Rails' : 'Rail'}</span
-                >
+                <span class="text-gray-500">
+                    {activeCapability.paymentRails.length > 1 ? 'Rails' : 'Rail'}
+                </span>
                 <p class="font-medium uppercase">{activeCapability.paymentRails.join(', ')}</p>
             </div>
             <div>

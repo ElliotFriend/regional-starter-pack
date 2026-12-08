@@ -352,9 +352,9 @@
 <div class="mx-auto max-w-2xl px-4 py-8">
     <header class="mb-6 flex items-center justify-between">
         <div>
-            <a href={resolve('anchors/koywe')} class="text-sm text-indigo-600 hover:underline"
-                >← Koywe</a
-            >
+            <a href={resolve('anchors/koywe')} class="text-sm text-indigo-600 hover:underline">
+                ← Koywe
+            </a>
 
             <h1 class="mt-1 text-2xl font-semibold text-gray-900">
                 Off-Ramp ({tokenSymbol} → {fiatCurrency})

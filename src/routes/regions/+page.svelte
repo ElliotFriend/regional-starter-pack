@@ -49,8 +49,8 @@
     </div>
 
     <div class="mt-8">
-        <a href={resolve('/')} class="text-sm font-medium text-indigo-600 hover:text-indigo-800"
-            >← Back to Home</a
-        >
+        <a href={resolve('/')} class="text-sm font-medium text-indigo-600 hover:text-indigo-800">
+            ← Back to Home
+        </a>
     </div>
 </div>

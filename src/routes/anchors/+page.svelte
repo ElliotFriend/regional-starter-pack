@@ -49,9 +49,9 @@
         <p class="mt-3 text-sm text-gray-500">
             Providers that don't yet meet these criteria appear as alternatives on individual
 
-            <a href={resolve('regions')} class="text-indigo-600 hover:text-indigo-800"
-                >region pages</a
-            >
+            <a href={resolve('regions')} class="text-indigo-600 hover:text-indigo-800">
+                region pages
+            </a>
 
             .
         </p>
@@ -111,8 +111,8 @@
     </div>
 
     <div class="mt-8">
-        <a href={resolve('/')} class="text-sm font-medium text-indigo-600 hover:text-indigo-800"
-            >← Back to Home</a
-        >
+        <a href={resolve('/')} class="text-sm font-medium text-indigo-600 hover:text-indigo-800">
+            ← Back to Home
+        </a>
     </div>
 </div>

@@ -106,15 +106,19 @@
                             href="https://v1.regionalstarterpack.com"
                             class="text-indigo-400 hover:text-indigo-300"
                             target="_blank"
-                            rel="external noopener noreferrer">v1.regionalstarterpack.com</a
+                            rel="external noopener noreferrer"
                         >
+                            v1.regionalstarterpack.com
+                        </a>
                         and the
                         <a
                             href="https://github.com/ElliotFriend/regional-starter-pack/tree/v1"
                             class="text-indigo-400 hover:text-indigo-300"
                             target="_blank"
-                            rel="external noopener noreferrer">source code on GitHub</a
+                            rel="external noopener noreferrer"
                         >
+                            source code on GitHub
+                        </a>
                     </p>
                 </div>
             </div>

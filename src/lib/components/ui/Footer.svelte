@@ -5,8 +5,10 @@
                 href="https://github.com/ElliotFriend/regional-starter-pack"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-indigo-600 hover:text-indigo-800">Project Source Code</a
+                class="text-indigo-600 hover:text-indigo-800"
             >
+                Project Source Code
+            </a>
         </p>
     </div>
 </footer>

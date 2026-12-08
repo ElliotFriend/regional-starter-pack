@@ -59,9 +59,9 @@
             <div class="place-content-center rounded-lg bg-gray-50 p-4">
                 <h2 class="font-semibold text-gray-900">What We Look For</h2>
                 <p class="mt-2 text-gray-600">
-                    Not every anchor is the same. We curate against two lenses — a <strong
-                        >commercial</strong
-                    >
+                    Not every anchor is the same. We curate against two lenses — a <strong>
+                        commercial
+                    </strong>
                     bar (does it deliver real local value to end-users) and a
                     <strong>developer</strong> bar (can you actually build on it).
                 </p>
@@ -98,16 +98,17 @@
             <div class="rounded-lg bg-gray-50 p-4">
                 <h3 class="font-semibold text-gray-900">Portable Anchor Library</h3>
                 <p class="mt-2 text-sm text-gray-600">
-                    Framework-agnostic TypeScript clients in <code class="rounded bg-gray-200 px-1"
-                        >src/lib/anchors/</code
-                    >. No SvelteKit imports so you can copy into any project.
+                    Framework-agnostic TypeScript clients in <code class="rounded bg-gray-200 px-1">
+                        src/lib/anchors/
+                    </code>. No SvelteKit imports so you can copy into any project.
                 </p>
             </div>
             <div class="rounded-lg bg-gray-50 p-4">
                 <h3 class="font-semibold text-gray-900">Pre-Built Integrations</h3>
                 <p class="mt-2 text-sm text-gray-600">
-                    Each implementing the shared <code class="rounded bg-gray-200 px-1">Anchor</code
-                    > interface with different capabilities.
+                    Each implementing the shared <code class="rounded bg-gray-200 px-1">
+                        Anchor
+                    </code> interface with different capabilities.
                 </p>
             </div>
             <div class="rounded-lg bg-gray-50 p-4">
@@ -180,8 +181,9 @@
                 </div>
                 <h3 class="mt-4 font-semibold text-gray-900">Build Your Own</h3>
                 <p class="mt-2 text-sm text-gray-500">
-                    Implement the shared <code class="rounded bg-gray-100 px-1 text-xs">Anchor</code
-                    > interface for your own use case.
+                    Implement the shared <code class="rounded bg-gray-100 px-1 text-xs">
+                        Anchor
+                    </code> interface for your own use case.
                 </p>
             </div>
         </div>

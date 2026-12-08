@@ -370,9 +370,9 @@
     <div>
         <h1 class="text-3xl font-bold text-gray-900">Test Anchor</h1>
         <p class="mt-2 text-gray-600">
-            Interactive testing with <code class="rounded bg-gray-100 px-1"
-                >testanchor.stellar.org</code
-            >
+            Interactive testing with <code class="rounded bg-gray-100 px-1">
+                testanchor.stellar.org
+            </code>
             - the Stellar reference anchor for testing SEP integrations.
         </p>
     </div>
@@ -521,9 +521,9 @@
             <div class="mb-6 space-y-4">
                 <!-- Transfer Type Toggle -->
                 <fieldset>
-                    <legend class="mb-2 block text-sm font-medium text-gray-700"
-                        >Transfer Type</legend
-                    >
+                    <legend class="mb-2 block text-sm font-medium text-gray-700">
+                        Transfer Type
+                    </legend>
 
                     <div class="flex rounded-lg border border-gray-300 p-1" role="group">
                         <button
@@ -556,9 +556,9 @@
                 <div class="grid gap-4 sm:grid-cols-2">
                     <!-- Asset Selection -->
                     <div>
-                        <label for="asset" class="mb-2 block text-sm font-medium text-gray-700"
-                            >Asset</label
-                        >
+                        <label for="asset" class="mb-2 block text-sm font-medium text-gray-700">
+                            Asset
+                        </label>
                         <select
                             id="asset"
                             bind:value={selectedAsset}
@@ -578,9 +578,12 @@
                     <!-- Amount -->
                     {#await getCurrentLimits() then currentLimits}
                         <div>
-                            <label for="amount" class="mb-2 block text-sm font-medium text-gray-700"
-                                >Amount</label
+                            <label
+                                for="amount"
+                                class="mb-2 block text-sm font-medium text-gray-700"
                             >
+                                Amount
+                            </label>
                             <input
                                 id="amount"
                                 type="number"
@@ -641,9 +644,9 @@
                             {#if sep6Result.id}
                                 <p class="text-sm text-gray-700">
                                     <span class="font-medium">Transaction ID:</span>
-                                    <code class="ml-1 rounded bg-gray-100 px-1"
-                                        >{sep6Result.id}</code
-                                    >
+                                    <code class="ml-1 rounded bg-gray-100 px-1">
+                                        {sep6Result.id}
+                                    </code>
                                 </p>
                             {/if}
                             {#if sep6Result.eta}
@@ -653,9 +656,9 @@
                                 </p>
                             {/if}
                             <details class="mt-2">
-                                <summary class="cursor-pointer text-xs text-gray-500"
-                                    >Full response</summary
-                                >
+                                <summary class="cursor-pointer text-xs text-gray-500">
+                                    Full response
+                                </summary>
                                 <pre class="mt-2 overflow-x-auto text-xs">{JSON.stringify(
                                         sep6Result,
                                         null,
@@ -732,19 +735,19 @@
                                     {/if}
                                     {#if sep24Transaction.withdraw_memo}
                                         <p class="text-xs text-gray-600">
-                                            <span class="font-medium"
-                                                >Memo ({sep24Transaction.withdraw_memo_type ??
-                                                    'text'}):</span
-                                            >
+                                            <span class="font-medium">
+                                                Memo ({sep24Transaction.withdraw_memo_type ??
+                                                    'text'}):
+                                            </span>
                                             <code class="ml-1 rounded bg-gray-100 px-1">
                                                 {sep24Transaction.withdraw_memo}
                                             </code>
                                         </p>
                                     {/if}
                                     <details class="mt-2">
-                                        <summary class="cursor-pointer text-xs text-gray-500"
-                                            >Full transaction</summary
-                                        >
+                                        <summary class="cursor-pointer text-xs text-gray-500">
+                                            Full transaction
+                                        </summary>
                                         <pre class="mt-1 overflow-x-auto text-xs">{JSON.stringify(
                                                 sep24Transaction,
                                                 null,
@@ -885,9 +888,9 @@
     <section class="rounded-lg border border-gray-200 bg-gray-50 p-6">
         <h2 class="mb-4 text-xl font-semibold text-gray-900">About the Test Anchor</h2>
         <p class="text-gray-600">
-            The Stellar test anchor at <code class="rounded bg-gray-200 px-1"
-                >testanchor.stellar.org</code
-            >
+            The Stellar test anchor at <code class="rounded bg-gray-200 px-1">
+                testanchor.stellar.org
+            </code>
             is a reference implementation maintained by the Stellar Development Foundation. It supports
             all standard SEPs and is designed for testing anchor integrations without using real assets.
         </p>

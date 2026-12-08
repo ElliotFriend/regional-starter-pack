@@ -46,9 +46,9 @@
             Raw data:
             <a href="/api/scorecard" class="text-indigo-600 hover:text-indigo-800">JSON</a>
             ·
-            <a href="/api/scorecard?format=md" class="text-indigo-600 hover:text-indigo-800"
-                >Markdown</a
-            >
+            <a href="/api/scorecard?format=md" class="text-indigo-600 hover:text-indigo-800">
+                Markdown
+            </a>
         </p>
     </div>
 
@@ -100,8 +100,9 @@
                                     <span
                                         class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600"
                                     >
-                                        {#if chip.flag}<span aria-hidden="true">{chip.flag}</span
-                                            >{/if}{chip.name}
+                                        {#if chip.flag}<span aria-hidden="true">
+                                                {chip.flag}
+                                            </span>{/if}{chip.name}
                                     </span>
                                 {/each}
                             </div>

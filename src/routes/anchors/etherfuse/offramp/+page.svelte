@@ -361,8 +361,9 @@
                     Enter your email to register with Etherfuse. You'll complete identity
                     verification and bank registration in the next step.
                 </p>
-                <label class="mt-4 block text-sm font-medium text-gray-700" for="email">Email</label
-                >
+                <label class="mt-4 block text-sm font-medium text-gray-700" for="email">
+                    Email
+                </label>
                 <input
                     id="email"
                     type="email"

@@ -68,18 +68,18 @@
 
         <div class="flex justify-between">
             <span class="text-gray-500">You receive</span>
-            <span class="font-medium text-green-600"
-                >{formatCurrency(quote.toAmount, quote.toCurrency)}</span
-            >
+            <span class="font-medium text-green-600">
+                {formatCurrency(quote.toAmount, quote.toCurrency)}
+            </span>
         </div>
 
         <div class="border-t border-gray-100 pt-3">
             <div class="flex justify-between text-sm">
                 <span class="text-gray-500">Exchange rate</span>
-                <span class="text-gray-700"
-                    >1 {displayCurrency(quote.fromCurrency)} ≈ {formatAmount(quote.exchangeRate)}
-                    {displayCurrency(quote.toCurrency)}</span
-                >
+                <span class="text-gray-700">
+                    1 {displayCurrency(quote.fromCurrency)} ≈ {formatAmount(quote.exchangeRate)}
+                    {displayCurrency(quote.toCurrency)}
+                </span>
             </div>
 
             <div class="mt-1 flex justify-between text-sm">
