@@ -1,0 +1,8 @@
+{
+  "type": "https://docs.etherfuse.com/ramp/v2/errors/payment-account-unavailable",
+  "title": "Payment account unavailable",
+  "status": 409,
+  "detail": "this account cannot be registered",
+  "instance": "tag:etherfuse.com,2026-08-28:R2-30005/0c5004ae-ae98-40b0-a244-9524493dd069",
+  "traceId": "6b29afe600000000a1fcdd9072d991d6"
+}

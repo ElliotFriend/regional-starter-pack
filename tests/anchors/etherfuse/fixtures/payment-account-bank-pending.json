@@ -1,0 +1,40 @@
+{
+  "id": "d1eed775-d196-4b7d-b26f-799a140f5211",
+  "kind": "bank",
+  "status": "pending",
+  "label": "MX probe",
+  "rails": {
+    "spei": {
+      "currency": "MXN",
+      "source": {
+        "isDefault": true,
+        "status": "pending",
+        "isUnderMaintenance": false,
+        "limitCurrency": "MXN",
+        "maxAmount": "250000",
+        "maxAmountUsd": "12527.37",
+        "remainingDailyVolume": "4989075",
+        "remainingDailyVolumeUsd": "250000",
+        "remaining30DayVolume": "59868900",
+        "remaining30DayVolumeUsd": "3000000"
+      },
+      "destination": {
+        "isDefault": true,
+        "status": "pending",
+        "isUnderMaintenance": false,
+        "limitCurrency": "MXN",
+        "maxAmount": "250000",
+        "maxAmountUsd": "12527.37",
+        "remainingDailyVolume": "4989075",
+        "remainingDailyVolumeUsd": "250000",
+        "remaining30DayVolume": "59868900",
+        "remaining30DayVolumeUsd": "3000000"
+      }
+    }
+  },
+  "details": {
+    "kind": "bank",
+    "identifierLastFour": "8872"
+  },
+  "createdAt": "2026-12-21T22:53:39.939431Z"
+}

@@ -1,0 +1,55 @@
+{
+  "id": "05860f5e-0839-4754-83af-309a27e82e15",
+  "organizationId": "27b12132-1530-418f-9685-58680bd7402e",
+  "status": "completed",
+  "memo": null,
+  "source": {
+    "paymentAccountId": "efc8cc4f-5480-4ff8-88fa-1cebfddcf659",
+    "amount": "86.593608",
+    "amountInFiat": "99.999692",
+    "asset": "CETES:GC3CW7EDYRTWQ635VDIGY6S4ZUF5L6TQ7AA4MWS7LEQDBLUSZXV7UPS4",
+    "rail": "stellar",
+    "accountLabel": "MX probe wallet",
+    "walletAddressPreview": "GCXF...VC6R"
+  },
+  "destination": {
+    "paymentAccountId": "d1eed775-d196-4b7d-b26f-799a140f5211",
+    "amount": "99.94",
+    "amountInFiat": "99.940000",
+    "asset": "MXN",
+    "rail": "spei",
+    "accountLabel": "MX probe"
+  },
+  "fees": [
+    {
+      "type": "transactionFee",
+      "amount": "0.043296",
+      "asset": "AvvetPGuuB5FD5m86fpw3LtDKyQoUFT1mG9WarNQLW4q",
+      "bps": null
+    }
+  ],
+  "returnedDeposits": [],
+  "deliveryTransactionId": "fake-spei-05860f5e-0839-4754-83af-309a27e82e15",
+  "fundingTransactionId": "0cb11653253d3f5c4d1b3480ae8ff06b70b50ed505e09962a0b04588deb82676",
+  "payoutProviderReference": "fake-spei-05860f5e-0839-4754-83af-309a27e82e15",
+  "bankTrackingCode": null,
+  "fundingInstructions": {
+    "rail": "stellar",
+    "destination": {
+      "expiresAt": null,
+      "address": "GDRVKCU7ZSYTJMNTNJUOMZ535UUNZYY5OOJCUHOASKFGC2WQDTF7RBV4",
+      "preparedTransaction": {
+        "transaction": "AAAAAgAAAACuXL/pY2Ym6LrBIX2/K+ARHdjt7byIvfFi0Hv5W9u32gAAJxAAYUJmAAAAAgAAAAEAAAAAAAAAAAAAAABrKbRDAAAAAAAAAAEAAAAAAAAAAQAAAADjVQqfzLE0sbNqaOZnu+0o3OMdc5IqHcCSimFq0BzL+AAAAAJDRVRFUwAAAAAAAAAAAAAAtit8g8RnaHt9qNBselzNC9X6cPgBxlpfWSAwrpLN6/oAAAAAM50i0AAAAAAAAAAA",
+        "refreshAfter": "2026-12-21T23:20:35.915851847Z"
+      }
+    },
+    "fundingDeadline": "2026-12-21T23:20:35.915851Z"
+  },
+  "claimInstructions": null,
+  "authorization": null,
+  "createdAt": "2026-12-21T22:55:35.949035Z",
+  "updatedAt": "2026-12-21T22:56:49.425968Z",
+  "fundedAt": "2026-12-21T22:55:55.348382Z",
+  "completedAt": "2026-12-21T22:56:48.107515Z",
+  "canceledAt": null
+}

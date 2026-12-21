@@ -1,0 +1,30 @@
+{
+  "organizationId": "27b12132-1530-418f-9685-58680bd7402e",
+  "status": "inProgress",
+  "currentRejectionReason": null,
+  "approvedAt": null,
+  "needsWork": false,
+  "userMessage": null,
+  "requirements": [
+    {
+      "type": "personalData",
+      "status": "satisfied",
+      "requiresLaunch": false
+    },
+    {
+      "type": "identityDocument",
+      "status": "pending",
+      "requiresLaunch": false
+    },
+    {
+      "type": "occupation",
+      "status": "pending",
+      "requiresLaunch": false
+    },
+    {
+      "type": "selfie",
+      "status": "pending",
+      "requiresLaunch": true
+    }
+  ]
+}

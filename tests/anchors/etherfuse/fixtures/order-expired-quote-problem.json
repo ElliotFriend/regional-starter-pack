@@ -1,0 +1,8 @@
+{
+  "type": "https://docs.etherfuse.com/ramp/v2/errors/quote-expired",
+  "title": "Quote expired",
+  "status": 400,
+  "detail": "quote 079b85e8-727e-411d-934b-0cb0033ef289 has expired or does not exist",
+  "instance": "tag:etherfuse.com,2026-08-28:R2-10120/91d760fd-ee05-4308-b253-f9abfeaa85a8",
+  "traceId": "6b29af4a000000006c9ad1a232c41ff0"
+}
