@@ -16,7 +16,7 @@ Each anchor is **self-contained**: a single directory holds the client class, it
 
 ```text
 src/lib/anchors/          <- PORTABLE: copy what you need into any TypeScript project
-  etherfuse/              <- Etherfuse (Mexico, Brazil; CETES/TESOURO stablebonds)
+  etherfuse/              <- Etherfuse (Mexico; CETES stablebond, Brazil coming soon)
   koywe/                  <- Koywe (Argentina, Mexico, Colombia; USDC)
   manteca/                <- Manteca (Brazil, Argentina, Colombia; USDC)
   chipper/                <- Chipper (Ghana, Kenya; mobile money, USDC)
@@ -56,63 +56,60 @@ The `/src/lib/anchors/` directory is **framework-agnostic** and designed to be c
 
 ### Anchor Providers
 
-| Provider        | Regions                     | Token          | Rails                      | Auth            | Runs in      |
-| --------------- | --------------------------- | -------------- | -------------------------- | --------------- | ------------ |
-| **Etherfuse**   | Mexico, Brazil              | CETES, TESOURO | SPEI, PIX                  | API key         | Server proxy |
-| **Koywe**       | Argentina, Mexico, Colombia | USDC           | WIREAR, QRI, SPEI, PSE     | clientId/secret | Server proxy |
-| **Manteca**     | Brazil, Argentina, Colombia | USDC           | PIX, CVU, Bre-B            | API key         | Server proxy |
-| **Chipper**     | Ghana, Kenya                | USDC           | Mobile money, M-Pesa, bank | API key         | Server proxy |
-| **SeevCash**    | Ghana                       | USDC           | Mobile money               | SEP-10          | Browser      |
-| **Test Anchor** | Testnet (reference)         | SRT, USDC      | Bank (simulated)           | SEP-10          | Browser      |
-| **TR Mock**     | Türkiye (sandbox stand-in)  | USDC           | FAST (simulated)           | SEP-10          | Browser      |
+| Provider        | Regions                     | Token     | Rails                      | Auth            | Runs in      |
+| --------------- | --------------------------- | --------- | -------------------------- | --------------- | ------------ |
+| **Etherfuse**   | Mexico (Brazil coming soon) | CETES     | SPEI                       | API key         | Server proxy |
+| **Koywe**       | Argentina, Mexico, Colombia | USDC      | WIREAR, QRI, SPEI, PSE     | clientId/secret | Server proxy |
+| **Manteca**     | Brazil, Argentina, Colombia | USDC      | PIX, CVU, Bre-B            | API key         | Server proxy |
+| **Chipper**     | Ghana, Kenya                | USDC      | Mobile money, M-Pesa, bank | API key         | Server proxy |
+| **SeevCash**    | Ghana                       | USDC      | Mobile money               | SEP-10          | Browser      |
+| **Test Anchor** | Testnet (reference)         | SRT, USDC | Bank (simulated)           | SEP-10          | Browser      |
+| **TR Mock**     | Türkiye (sandbox stand-in)  | USDC      | FAST (simulated)           | SEP-10          | Browser      |
 
 > **Honorable mentions:** anchors that don't clear the two-lens bar (e.g. AlfredPay, BlindPay, Abroad Finance, Transfero), plus in-vetting BD pipeline candidates flagged `vetting: true` (e.g. Bitso, Fonbnk, Yellow Card, PDAX), are surfaced on the region pages and in the [scorecard](#anchor-readiness-scorecard) with a per-criterion assessment. They have no client code; they live in `HONORABLE_MENTIONS` in `src/lib/config/anchors/honorable-mentions.ts`.
 
 ### Example: Etherfuse (API key, server-side)
 
 ```typescript
-import { EtherfuseClient } from './anchors/etherfuse';
+import { EtherfuseClient, generateTestClabe } from './anchors/etherfuse';
 
 const anchor = new EtherfuseClient({
     apiKey: process.env.ETHERFUSE_API_KEY!,
     baseUrl: 'https://api.sand.etherfuse.com',
 });
 
-// 1. Create customer (registers the user and generates a KYC onboarding URL)
-const customer = await anchor.createCustomer({
-    publicKey: 'GXYZ...',
+// 1. Organization (one per Stellar public key; an existing one is fetched)
+const org = await anchor.ensureOrganization({
+    stellarPublicKey: 'GXYZ...',
     email: 'user@example.com',
-    country: 'MX',
+    displayName: 'Ada',
 });
 
-// 2. Get a hosted KYC URL and embed it in an iframe
-const kycUrl = await anchor.getKycUrl({
-    customerId: customer.id,
-    publicKey: 'GXYZ...',
-});
+// 2. Sandbox KYC (submit data, then approve; production uses Etherfuse's hosted flow)
+await anchor.submitVerification(org.id, {/* personal data, curp */});
+await anchor.submitOccupation(org.id);
+await anchor.simulateKycApproval(org.id);
 
-// 3. Get quote (MXN -> CETES)
-const quote = await anchor.getQuote({
-    fromAsset: 'MXN',
-    toAsset: 'CETES',
-    sourceAmount: '1000',
-    customerId: customer.id,
-    stellarAddress: 'GXYZ...',
-});
+// 3. Payment accounts: a bank account (CLABE) and the Stellar wallet
+const bank = await anchor.registerClabe(org.id, { clabe: generateTestClabe(), label: 'SPEI' });
+const wallet = await anchor.registerStellarWallet(org.id, { address: 'GXYZ...', label: 'Stellar' });
 
-// 4. Create on-ramp order
-const order = await anchor.createOnRampOrder({
-    customerId: customer.id,
-    quoteId: quote.id,
-    publicKey: 'GXYZ...',
+// 4. Quote (MXN -> CETES) and order, once the rails are ready
+const quote = await anchor.createQuote(org.id, {
+    sourceAccountId: bank.id,
+    destinationAccountId: wallet.id,
+    sourceAsset: 'MXN',
+    destinationAsset: await anchor.cetesAssetId(),
+    sourceAmount: '100',
 });
-// order.deposit: SPEI or PIX deposit instructions (discriminated by `rail`)
+const order = await anchor.createOrder(org.id, quote.quoteId);
+// order.fundingInstructions: SPEI deposit details
 
 // 5. Poll until completed
-let polled = await anchor.getOnRampOrder(order.id);
+let polled = await anchor.getOrder(org.id, order.id);
 while (polled && polled.status !== 'completed' && polled.status !== 'failed') {
-    await new Promise((r) => setTimeout(r, 5000));
-    polled = await anchor.getOnRampOrder(order.id);
+    await new Promise((r) => setTimeout(r, 4000));
+    polled = await anchor.getOrder(org.id, order.id);
 }
 ```
 
@@ -199,7 +196,8 @@ const app = express();
 app.use(express.json());
 
 app.post('/api/quotes', async (req, res) => {
-    const quote = await anchor.getQuote(req.body);
+    const { organizationId, ...args } = req.body;
+    const quote = await anchor.createQuote(organizationId, args);
     res.json(quote);
 });
 ```
@@ -222,14 +220,12 @@ This keeps the anchor library (`src/lib/anchors/`) portable and free of SvelteKi
 There is no dynamic `[provider]` segment; each anchor's routes live at a static path.
 
 ```text
-/api/anchor/etherfuse/customers          - POST create, GET by ?customerId=
-/api/anchor/etherfuse/quotes             - POST get quote
-/api/anchor/etherfuse/onramp             - POST create, GET by ?orderId=
-/api/anchor/etherfuse/offramp            - POST create, GET by ?orderId=
-/api/anchor/etherfuse/bank-accounts      - GET by ?customerId=
-/api/anchor/etherfuse/kyc                - POST presigned URL, GET status
-/api/anchor/etherfuse/sandbox            - POST { action: 'simulateFiatReceived', orderId }
-/api/anchor/etherfuse/assets             - GET by ?currency=&wallet=
+/api/anchor/etherfuse/organizations      - POST create or fetch the organization
+/api/anchor/etherfuse/kyc                - GET status with requirements by ?organizationId=, POST submit KYC data
+/api/anchor/etherfuse/payment-accounts   - GET list, POST register a CLABE or Stellar wallet
+/api/anchor/etherfuse/quotes             - POST quote between two stored accounts
+/api/anchor/etherfuse/orders             - POST create, POST { action: 'refresh-funding' }, GET by ?organizationId=&orderId=
+/api/anchor/etherfuse/sandbox            - POST { action: 'approve-kyc' | 'fiat-received', ... }
 
 /api/anchor/koywe/quotes                 - POST executable quote
 /api/anchor/koywe/onramp                 - POST create on-ramp order
