@@ -1,35 +1,23 @@
 {
-  "markets": [],
-  "tokens": [
-    {
-      "asset": "CETES:GC3CW7EDYRTWQ635VDIGY6S4ZUF5L6TQ7AA4MWS7LEQDBLUSZXV7UPS4",
-      "chain": "stellar",
-      "currency": "MXN",
-      "symbol": "CETES",
-      "name": "Etherfuse CETES",
-      "image": "https://api.sand.etherfuse.com/images/token/CETES/775e840dcf1c.png",
-      "bridgeDestinations": [
-        "solana",
-        "base",
-        "polygon",
-        "monad",
-        "avalanche"
-      ]
-    },
-    {
-      "asset": "MEXe:GC3CW7EDYRTWQ635VDIGY6S4ZUF5L6TQ7AA4MWS7LEQDBLUSZXV7UPS4",
-      "chain": "stellar",
-      "currency": "MXN",
-      "symbol": "MEXe",
-      "name": "MEXe",
-      "image": "https://api.sand.etherfuse.com/images/token/MEXE/647b890b03e7.png",
-      "bridgeDestinations": [
-        "solana",
-        "base",
-        "polygon",
-        "monad",
-        "avalanche"
-      ]
-    }
-  ]
+    "markets": [],
+    "tokens": [
+        {
+            "asset": "CETES:GC3CW7EDYRTWQ635VDIGY6S4ZUF5L6TQ7AA4MWS7LEQDBLUSZXV7UPS4",
+            "chain": "stellar",
+            "currency": "MXN",
+            "symbol": "CETES",
+            "name": "Etherfuse CETES",
+            "image": "https://api.sand.etherfuse.com/images/token/CETES/775e840dcf1c.png",
+            "bridgeDestinations": ["solana", "base", "polygon", "monad", "avalanche"]
+        },
+        {
+            "asset": "MEXe:GC3CW7EDYRTWQ635VDIGY6S4ZUF5L6TQ7AA4MWS7LEQDBLUSZXV7UPS4",
+            "chain": "stellar",
+            "currency": "MXN",
+            "symbol": "MEXe",
+            "name": "MEXe",
+            "image": "https://api.sand.etherfuse.com/images/token/MEXE/647b890b03e7.png",
+            "bridgeDestinations": ["solana", "base", "polygon", "monad", "avalanche"]
+        }
+    ]
 }
