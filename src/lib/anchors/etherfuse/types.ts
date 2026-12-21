@@ -769,3 +769,66 @@ export interface EtherfuseErrorResponse {
         message: string;
     };
 }
+
+// ---------------------------------------------------------------------------
+// v2 API: organizations and KYC
+// ---------------------------------------------------------------------------
+
+/** KYC state of a v2 organization. */
+export type EtherfuseKycStatusV2 =
+    'notStarted' | 'inProgress' | 'submitted' | 'approved' | 'denied';
+
+/** A v2 organization (one per end user). */
+export interface EtherfuseOrganization {
+    id: string;
+    displayName: string;
+    accountType: 'personal' | 'business';
+    approvedAt: string | null;
+    createdAt: string;
+    updatedAt: string;
+}
+
+/** One outstanding or satisfied KYC step. */
+export interface EtherfuseKycRequirement {
+    type: string;
+    status: string;
+    /** True when the step needs the hosted flow (e.g. selfie). */
+    requiresLaunch: boolean;
+}
+
+/** v2 KYC state for an organization. */
+export interface EtherfuseKyc {
+    organizationId: string;
+    status: EtherfuseKycStatusV2;
+    approvedAt: string | null;
+    needsWork: boolean;
+    userMessage: string | null;
+    /** Present when requested with `requirements: true`. */
+    requirements?: EtherfuseKycRequirement[];
+}
+
+/** Mexican identity data for `POST /organization/{id}/verification`. */
+export interface EtherfuseVerificationInput {
+    firstName: string;
+    lastName: string;
+    dateOfBirth: string;
+    taxId: string;
+    country: 'MEX';
+    /** Sent on the wire as `additionalInfo.curp`. */
+    curp: string;
+    address: {
+        street: string;
+        city: string;
+        region: string;
+        postalCode: string;
+        country: 'MEX';
+    };
+}
+
+/** RFC 9457 problem body returned by the v2 API on errors. */
+export interface EtherfuseProblem {
+    type?: string;
+    title?: string;
+    status?: number;
+    detail?: string;
+}

@@ -57,7 +57,14 @@ import {
     type EtherfuseErrorResponse,
     type EtherfuseKycIdentityRequest,
     type EtherfuseKycDocumentRequest,
+    type EtherfuseOrganization,
+    type EtherfuseKyc,
+    type EtherfuseVerificationInput,
+    type EtherfuseProblem,
 } from './types';
+
+/** Fixed UUIDv5 namespace for deriving organization IDs from Stellar public keys. */
+export const ETHERFUSE_ORG_NAMESPACE = '6f1c3b0e-6e0a-4b6e-9f2a-2f4c8d1e7a55';
 
 /**
  * Client for the Etherfuse fiat on/off ramp API.
@@ -698,6 +705,134 @@ export class EtherfuseClient {
         });
         const identifiers = new Map(response.assets.map((a) => [a.symbol, a.identifier]));
         return [identifiers.get(fromAsset) ?? fromAsset, identifiers.get(toAsset) ?? toAsset];
+    }
+
+    // =========================================================================
+    // v2: organizations and sandbox KYC
+    // =========================================================================
+
+    /**
+     * Deterministic organization ID for a Stellar public key: UUIDv5 under
+     * {@link ETHERFUSE_ORG_NAMESPACE}, computed with browser-safe `crypto.subtle`.
+     */
+    async organizationIdFor(stellarPublicKey: string): Promise<string> {
+        const ns = ETHERFUSE_ORG_NAMESPACE.replace(/-/g, '');
+        const nsBytes = new Uint8Array(16);
+        for (let i = 0; i < 16; i++) nsBytes[i] = parseInt(ns.slice(i * 2, i * 2 + 2), 16);
+        const nameBytes = new TextEncoder().encode(stellarPublicKey);
+        const data = new Uint8Array(16 + nameBytes.length);
+        data.set(nsBytes);
+        data.set(nameBytes, 16);
+        const hash = new Uint8Array(await crypto.subtle.digest('SHA-1', data)).slice(0, 16);
+        hash[6] = (hash[6] & 0x0f) | 0x50;
+        hash[8] = (hash[8] & 0x3f) | 0x80;
+        const hex = Array.from(hash, (b) => b.toString(16).padStart(2, '0')).join('');
+        return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    }
+
+    /**
+     * Create the organization for a Stellar public key, or fetch it if it
+     * already exists (409).
+     */
+    async ensureOrganization(args: {
+        stellarPublicKey: string;
+        email: string;
+        displayName: string;
+    }): Promise<EtherfuseOrganization> {
+        const id = await this.organizationIdFor(args.stellarPublicKey);
+        try {
+            return await this.requestV2<EtherfuseOrganization>('POST', '/organization', {
+                id,
+                accountType: 'personal',
+                displayName: args.displayName,
+                userInfo: { displayName: args.displayName, email: args.email },
+            });
+        } catch (err) {
+            if (err instanceof EtherfuseError && err.statusCode === 409) {
+                this.debugLog(`[Etherfuse] Organization ${id} exists, fetching`);
+                return this.requestV2<EtherfuseOrganization>('GET', `/organization/${id}`);
+            }
+            throw err;
+        }
+    }
+
+    /** Get KYC status, optionally with the per-step requirements. */
+    async getKyc(organizationId: string, opts?: { requirements?: boolean }): Promise<EtherfuseKyc> {
+        const query = opts?.requirements ? '?requirements=true' : '';
+        return this.requestV2<EtherfuseKyc>('GET', `/organization/${organizationId}/kyc${query}`);
+    }
+
+    /** Submit personal data for verification (`curp` is sent as `additionalInfo.curp`). */
+    async submitVerification(
+        organizationId: string,
+        input: EtherfuseVerificationInput,
+    ): Promise<void> {
+        const { curp, ...rest } = input;
+        await this.requestV2('POST', `/organization/${organizationId}/verification`, {
+            ...rest,
+            additionalInfo: { curp },
+        });
+    }
+
+    /** Answer the occupation questionnaire with the fixed sandbox values. */
+    async submitOccupation(organizationId: string): Promise<void> {
+        await this.requestV2('POST', `/organization/${organizationId}/verification/questionnaire`, {
+            type: 'occupation',
+            jobTitle: 'Engineer',
+            industry: '4430200',
+        });
+    }
+
+    /** Approve KYC in the sandbox. Not available in production. */
+    async simulateKycApproval(organizationId: string): Promise<void> {
+        await this.requestV2('POST', `/organization/${organizationId}/kyc/simulate`, {
+            result: 'approved',
+        });
+    }
+
+    /**
+     * Send an authenticated JSON request to the v2 API. Errors are RFC 9457
+     * problems: `code` is the last path segment of `type`.
+     */
+    private async requestV2<T = void>(
+        method: 'GET' | 'POST',
+        endpoint: string,
+        body?: unknown,
+    ): Promise<T> {
+        const url = `${this.config.baseUrl}${endpoint}`;
+        this.debugLog(`[Etherfuse] ${method} ${url}`, body ? JSON.stringify(body) : '');
+
+        const response = await fetch(url, {
+            method,
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: this.config.apiKey,
+            },
+            body: body ? JSON.stringify(body) : undefined,
+        });
+
+        const text = await response.text();
+        if (!response.ok) {
+            this.debugError(`[Etherfuse] Error ${response.status}:`, text);
+            let problem: EtherfuseProblem = {};
+            try {
+                problem = JSON.parse(text) as EtherfuseProblem;
+            } catch {
+                // Not JSON
+            }
+            const code = problem.type?.split('/').filter(Boolean).pop() || 'UNKNOWN_ERROR';
+            throw new EtherfuseError(
+                problem.detail ||
+                    problem.title ||
+                    text ||
+                    `Etherfuse API error: ${response.status}`,
+                code,
+                response.status,
+            );
+        }
+
+        this.debugLog(`[Etherfuse] Response:`, text || '(empty)');
+        return (text ? JSON.parse(text) : undefined) as T;
     }
 
     /** Send an authenticated JSON request. */
