@@ -12,7 +12,11 @@
     import ErrorAlert from '#lib/components/ui/ErrorAlert.svelte';
     import CopyableField from '#lib/components/ui/CopyableField.svelte';
     import DevBox from '#lib/components/ui/DevBox.svelte';
-    import { getStellarAsset, submitTransaction } from '#lib/wallet/stellar.ts';
+    import {
+        buildPaymentTransaction,
+        getStellarAsset,
+        submitTransaction,
+    } from '#lib/wallet/stellar.ts';
     import { signWithVarial } from '#lib/wallet/varial.ts';
     import { createPoller } from '#lib/utils/poll.svelte.ts';
     import * as ef from '#lib/api/etherfuse.ts';
@@ -126,6 +130,22 @@
             ? (destination.preparedTransaction ?? null)
             : null;
     });
+    const destinationAddress = $derived.by(() => {
+        const destination = order?.fundingInstructions?.destination;
+        return destination && 'address' in destination ? destination.address : null;
+    });
+    // Send is available with a prepared transaction, or with just an address (plain payment fallback).
+    const canSend = $derived(prepared !== null || destinationAddress !== null);
+    const statusLabels: Record<string, string> = {
+        created: 'Created',
+        funded: 'CETES received',
+        completed: 'Completed',
+        failed: 'Failed',
+        canceled: 'Canceled',
+        refunded: 'Refunded',
+        claimable: 'Claimable',
+        sourcingLiquidity: 'Sourcing liquidity',
+    };
     // Once CETES has been sent, the order moves on its own; the button goes away.
     const cetesSent = $derived(
         stellarTxHash !== null || (order !== null && order.status !== 'created'),
@@ -405,6 +425,8 @@
         } finally {
             orderBusy = false;
         }
+        // Ignore a response that resolves after reset() or for a different order.
+        if (!order || order.id !== updated.id) return;
         order = updated;
         if (updated.status === 'completed') {
             step = 'complete';
@@ -423,12 +445,13 @@
     // ------------------------------------------------------------------
 
     async function sendCetes() {
-        if (!order || !organization || !prepared || isSending) return;
+        if (!order || !organization || !canSend || isSending) return;
         isSending = true;
         error = null;
         try {
+            let xdr: string | null = null;
             let current = prepared;
-            if (Date.parse(current.refreshAfter) <= Date.now()) {
+            if (current && Date.parse(current.refreshAfter) <= Date.now()) {
                 const refreshed = await ef.refreshFundingInstructions(
                     fetch,
                     organization.id,
@@ -436,19 +459,31 @@
                 );
                 order = refreshed;
                 const destination = refreshed.fundingInstructions?.destination;
-                const fresh =
+                current =
                     destination && 'preparedTransaction' in destination
-                        ? destination.preparedTransaction
-                        : undefined;
-                if (!fresh) {
+                        ? (destination.preparedTransaction ?? null)
+                        : null;
+                if (!current) {
                     // The new transaction arrives shortly; the poller picks it up.
                     if (!orderPoller.running) orderPoller.start();
                     error = 'Etherfuse is preparing a fresh transaction. Try again in a moment.';
                     return;
                 }
-                current = fresh;
             }
-            const signed = await signWithVarial(current.transaction, network);
+            if (current) {
+                xdr = current.transaction;
+            } else if (destinationAddress && quote && walletStore.publicKey) {
+                // Fallback: no prepared transaction, so pay the destination address directly.
+                xdr = await buildPaymentTransaction({
+                    sourcePublicKey: walletStore.publicKey,
+                    destinationPublicKey: destinationAddress,
+                    asset: stellarAsset,
+                    amount: quote.sourceAmount,
+                    network,
+                });
+            }
+            if (!xdr) return;
+            const signed = await signWithVarial(xdr, network);
             const result = await submitTransaction(signed.signedXdr, network);
             stellarTxHash = result.hash;
             // Keep watching the order through funded to completed.
@@ -870,7 +905,7 @@
                     <span
                         class="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800"
                     >
-                        {order.status}
+                        {statusLabels[order.status] ?? order.status}
                     </span>
                 </div>
 
@@ -920,7 +955,7 @@
                             </button>
                         </div>
                     {:else if !cetesSent}
-                        {#if prepared}
+                        {#if canSend}
                             <p class="mb-3 text-sm text-gray-500">
                                 Your wallet will ask you to sign a transaction that sends {tokenSymbol}
                                 to Etherfuse.
