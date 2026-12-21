@@ -113,6 +113,11 @@
         walletAccount ? isRailReady(walletAccount, 'stellar', 'destination') : false,
     );
 
+    const orderTerminal = $derived(
+        order?.status === 'failed' || order?.status === 'canceled' || order?.status === 'refunded',
+    );
+    const kycPending = $derived(kycStatus === 'submitted' || kycStatus === 'inProgress');
+
     const exceedsCap = $derived(parseFloat(amount) > SANDBOX_CAP_MXN);
 
     const funding = $derived(order?.fundingInstructions ?? null);
@@ -162,6 +167,8 @@
             kycStatus = kyc.status;
             if (kyc.status === 'approved') {
                 await enterBankStep();
+            } else if (kyc.status === 'submitted' || kyc.status === 'inProgress') {
+                kycPoller.start();
             }
         } catch (err) {
             error = err instanceof Error ? err.message : 'Failed to start onboarding';
@@ -207,8 +214,31 @@
         }
     }
 
-    async function pollKyc({ stop }: { stop: () => void }) {
+    let kycBusy = false;
+    let accountsBusy = false;
+    let orderBusy = false;
+
+    async function retryKyc() {
         if (!organization) return;
+        isWorking = true;
+        error = null;
+        try {
+            await ef.approveSandboxKyc(fetch, organization.id);
+            kycPoller.start();
+        } catch (err) {
+            error = err instanceof Error ? err.message : 'Failed to retry verification';
+        } finally {
+            isWorking = false;
+        }
+    }
+
+    function retryRails() {
+        railPoller.start();
+    }
+
+    async function pollKyc({ stop }: { stop: () => void }) {
+        if (!organization || kycBusy) return;
+        kycBusy = true;
         try {
             const kyc = await ef.getKyc(fetch, organization.id);
             kycStatus = kyc.status;
@@ -221,6 +251,8 @@
             }
         } catch (err) {
             console.warn('[Etherfuse onramp] KYC status poll failed:', err);
+        } finally {
+            kycBusy = false;
         }
     }
 
@@ -239,6 +271,8 @@
     }
 
     async function pollAccounts({ stop }: { stop: () => void }) {
+        if (accountsBusy) return;
+        accountsBusy = true;
         try {
             await refreshAccounts();
             if (bankReady && walletReady) {
@@ -247,6 +281,8 @@
             }
         } catch (err) {
             console.warn('[Etherfuse onramp] Account poll failed:', err);
+        } finally {
+            accountsBusy = false;
         }
     }
 
@@ -283,7 +319,10 @@
     // ------------------------------------------------------------------
 
     async function requestQuote(): Promise<EtherfuseQuote | null> {
-        if (!amount || !organization || !bankAccount || !walletAccount) return null;
+        if (!amount || !organization || !bankAccount || !walletAccount) {
+            error = 'Bank account or wallet not registered yet. Finish onboarding first.';
+            return null;
+        }
         return ef.createQuote(fetch, {
             organizationId: organization.id,
             sourceAccountId: bankAccount.id,
@@ -345,15 +384,19 @@
     }
 
     async function pollOrder({ stop }: { stop: () => void }) {
-        if (!order || !organization) return;
+        if (!order || !organization || orderBusy) return;
+        orderBusy = true;
         let updated: EtherfuseOrder;
         try {
             updated = await ef.getOrder(fetch, organization.id, order.id);
         } catch (err) {
             // A freshly created order can briefly 404; keep polling.
-            if (err instanceof EtherfuseApiError && err.statusCode === 404) return;
-            console.warn('[Etherfuse onramp] Order poll failed:', err);
+            if (!(err instanceof EtherfuseApiError && err.statusCode === 404)) {
+                console.warn('[Etherfuse onramp] Order poll failed:', err);
+            }
             return;
+        } finally {
+            orderBusy = false;
         }
         order = updated;
         if (updated.status === 'completed') {
@@ -420,11 +463,13 @@
                 ← Etherfuse
             </a>
             <h1 class="mt-1 text-2xl font-semibold text-gray-900">
-                On-Ramp ({fiatCurrency} → {tokenSymbol})
+                {isBrazil ? 'On-Ramp' : `On-Ramp (${fiatCurrency} → ${tokenSymbol})`}
             </h1>
-            <p class="mt-1 text-sm text-gray-500">
-                Buy {tokenSymbol} on Stellar with {fiatCurrency} via {rail}.
-            </p>
+            {#if !isBrazil}
+                <p class="mt-1 text-sm text-gray-500">
+                    Buy {tokenSymbol} on Stellar with {fiatCurrency} via {rail}.
+                </p>
+            {/if}
         </div>
         <WalletConnect />
     </header>
@@ -468,7 +513,7 @@
                     </button>
                 {:else if !kycApproved}
                     <h2 class="text-lg font-semibold text-gray-900">Identity verification</h2>
-                    {#if kycPoller.running || kycStatus === 'submitted'}
+                    {#if kycPoller.running}
                         <p class="mt-1 text-sm text-gray-500">
                             Verification submitted. Waiting for Etherfuse to approve it (this can
                             take a minute).
@@ -476,6 +521,18 @@
                         <div class="mt-4 rounded-md bg-gray-50 p-3 text-xs text-gray-600">
                             Status: <span class="font-mono">{kycStatus}</span>
                         </div>
+                    {:else if kycPending}
+                        <p class="mt-1 text-sm text-gray-500">
+                            Verification hasn't been approved yet. Retry to re-run the sandbox
+                            approval and keep waiting.
+                        </p>
+                        <button
+                            onclick={retryKyc}
+                            disabled={isWorking}
+                            class="mt-4 w-full rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                        >
+                            {isWorking ? 'Retrying…' : 'Retry approval'}
+                        </button>
                     {:else}
                         <p class="mt-1 text-sm text-gray-500">
                             Sandbox identity data. Approval is simulated.
@@ -687,6 +744,19 @@
                         <p class="mt-4 text-center text-sm text-gray-500">
                             Waiting for Etherfuse to activate your accounts…
                         </p>
+                    {:else if railPoller.timedOut && bankAccount && walletAccount}
+                        <div class="mt-4 rounded-md bg-amber-50 p-4 text-sm text-amber-800">
+                            <p>
+                                Your accounts aren't ready yet. Etherfuse may still be activating
+                                them.
+                            </p>
+                            <button
+                                onclick={retryRails}
+                                class="mt-2 text-indigo-600 hover:underline"
+                            >
+                                Check again
+                            </button>
+                        </div>
                     {:else if !bankAccount || !walletAccount}
                         <button
                             onclick={registerAccounts}
@@ -834,25 +904,27 @@
                 {/if}
 
                 <!-- Sandbox helper: Etherfuse is sandbox-only in this app. -->
-                <div class="mt-6 rounded-lg border border-amber-300 bg-amber-100 p-4">
-                    <p class="text-sm font-medium text-amber-800">Sandbox Mode</p>
-                    <p class="mt-1 text-xs text-amber-700">
-                        Simulate Etherfuse receiving your {rail} transfer.
-                    </p>
-                    {#if fiatSimulated}
-                        <p class="mt-3 text-sm font-medium text-green-700">
-                            Deposit simulated successfully.
+                {#if !orderTerminal}
+                    <div class="mt-6 rounded-lg border border-amber-300 bg-amber-100 p-4">
+                        <p class="text-sm font-medium text-amber-800">Sandbox Mode</p>
+                        <p class="mt-1 text-xs text-amber-700">
+                            Simulate Etherfuse receiving your {rail} transfer.
                         </p>
-                    {:else}
-                        <button
-                            onclick={simulateDeposit}
-                            disabled={isSimulatingFiat}
-                            class="mt-3 rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50"
-                        >
-                            {isSimulatingFiat ? 'Simulating…' : 'Simulate deposit'}
-                        </button>
-                    {/if}
-                </div>
+                        {#if fiatSimulated}
+                            <p class="mt-3 text-sm font-medium text-green-700">
+                                Deposit simulated successfully.
+                            </p>
+                        {:else}
+                            <button
+                                onclick={simulateDeposit}
+                                disabled={isSimulatingFiat}
+                                class="mt-3 rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50"
+                            >
+                                {isSimulatingFiat ? 'Simulating…' : 'Simulate deposit'}
+                            </button>
+                        {/if}
+                    </div>
+                {/if}
 
                 <div class="mt-6">
                     {#if order.status === 'failed' || order.status === 'canceled' || order.status === 'refunded'}
@@ -861,6 +933,12 @@
                             {#if order.failure?.message}
                                 <p class="mt-1">{order.failure.message}</p>
                             {/if}
+                            <button
+                                onclick={reset}
+                                class="mt-3 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+                            >
+                                Start over
+                            </button>
                         </div>
                     {:else if orderPoller.timedOut}
                         <div class="rounded-md bg-amber-50 p-4 text-sm text-amber-800">
