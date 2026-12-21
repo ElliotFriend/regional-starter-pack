@@ -1,1393 +1,596 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '../../test-setup';
 import { EtherfuseClient } from '#lib/anchors/etherfuse/client.ts';
+import { isRailReady } from '#lib/anchors/etherfuse/index.ts';
+import { EtherfuseError } from '#lib/anchors/etherfuse/types.ts';
 import type {
-    EtherfuseSpeiDeposit,
-    EtherfusePixDeposit,
-    EtherfuseKycIdentityRequest,
-    EtherfuseKycDocumentRequest,
+    EtherfusePaymentAccount,
+    EtherfuseVerificationInput,
 } from '#lib/anchors/etherfuse/types.ts';
+import organizationCreate from './fixtures/organization-create.json';
+import organization409 from './fixtures/organization-409.json';
+import organizationGet from './fixtures/organization-get.json';
+import kycInProgress from './fixtures/kyc-in-progress.json';
+import paymentAccountBankPending from './fixtures/payment-account-bank-pending.json';
+import paymentAccountBankReady from './fixtures/payment-account-bank-ready.json';
+import paymentAccountWalletReady from './fixtures/payment-account-wallet-ready.json';
+import paymentAccountsList from './fixtures/payment-accounts-list.json';
+import paymentAccount409 from './fixtures/payment-account-409.json';
+import verificationSubmit from './fixtures/verification-submit.json';
+import quoteOnramp from './fixtures/quote-onramp.json';
+import orderOnrampCreated from './fixtures/order-onramp-created.json';
+import orderOnrampCompleted from './fixtures/order-onramp-completed.json';
+import orderOfframpCreated from './fixtures/order-offramp-created.json';
+import orderOfframpCompleted from './fixtures/order-offramp-completed.json';
+import orderExpiredQuote from './fixtures/order-expired-quote-problem.json';
+import supportedAssets from './fixtures/supported-assets-stellar-mxn.json';
 
 const BASE_URL = 'http://etherfuse.test';
 const API_KEY = 'test-api-key';
 const STELLAR_PUBKEY = 'GASAZERTFNL6EWRFIHKQV53GMYBTUQAHAUE37N4N6D6WXQE34B47Q5HH';
+const OTHER_PUBKEY = 'GCXFZP7JMNTCN2F2YEQX3PZL4AIR3WHN5W6IRPPRMLIHX6K33O35VC6R';
+const ORG_ID = organizationCreate.id;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-function createClient() {
-    return new EtherfuseClient({ apiKey: API_KEY, baseUrl: BASE_URL });
+function createClient(debug = false) {
+    return new EtherfuseClient({ apiKey: API_KEY, baseUrl: BASE_URL, debug });
 }
+
+afterEach(() => vi.restoreAllMocks());
 
 // ---------------------------------------------------------------------------
 // metadata
 // ---------------------------------------------------------------------------
 
 describe('metadata', () => {
-    it('exposes provider identity and token catalog', () => {
+    it('exposes provider identity and the CETES token catalog', () => {
         const client = createClient();
         expect(client.name).toBe('etherfuse');
         expect(client.displayName).toBe('Etherfuse');
-        expect(client.supportedCurrencies).toEqual(['MXN', 'BRL']);
-        expect(client.supportedRails).toEqual(['spei', 'pix']);
-
-        const cetes = client.supportedTokens.find((t) => t.symbol === 'CETES');
-        expect(cetes).toBeDefined();
-        expect(cetes?.fiatCurrency).toBe('MXN');
-        expect(cetes?.rail).toBe('spei');
-
-        const tesouro = client.supportedTokens.find((t) => t.symbol === 'TESOURO');
-        expect(tesouro?.fiatCurrency).toBe('BRL');
-        expect(tesouro?.rail).toBe('pix');
+        expect(client.supportedCurrencies).toEqual(['MXN']);
+        expect(client.supportedRails).toEqual(['spei']);
+        expect(client.supportedTokens.map((t) => t.symbol)).toEqual(['CETES']);
+        expect(client.supportedTokens[0].fiatCurrency).toBe('MXN');
+        expect(client.supportedTokens[0].rail).toBe('spei');
     });
 });
 
-// ---------------------------------------------------------------------------
-// createCustomer
-// ---------------------------------------------------------------------------
-
-describe('createCustomer', () => {
-    it('creates a customer and returns id, email, kycStatus, bankAccountId', async () => {
+describe('organizationIdFor', () => {
+    it('returns the same UUID for the same key and a different one for another key', async () => {
         const client = createClient();
-
-        server.use(
-            http.post(`${BASE_URL}/ramp/onboarding-url`, async ({ request }) => {
-                const body = (await request.json()) as Record<string, unknown>;
-                // Email travels under `userInfo`, not at the top level.
-                expect(body).not.toHaveProperty('email');
-                expect(body.publicKey).toBe(STELLAR_PUBKEY);
-                expect(body.blockchain).toBe('stellar');
-                expect(body.customerId).toMatch(UUID_PATTERN);
-                expect(body.bankAccountId).toMatch(UUID_PATTERN);
-                // `userInfo` is recommended (soon required) by Etherfuse so the
-                // customer's eventual sign-in attaches to the right user record.
-                expect(body.userInfo).toEqual({
-                    email: 'alice@example.com',
-                    displayName: 'alice@example.com',
-                });
-                return HttpResponse.json({ presigned_url: 'https://onboard.test/abc' });
-            }),
-        );
-
-        const customer = await client.createCustomer({
-            publicKey: STELLAR_PUBKEY,
-            email: 'alice@example.com',
-            country: 'MX',
-        });
-
-        expect(customer.id).toMatch(UUID_PATTERN);
-        expect(customer.email).toBe('alice@example.com');
-        expect(customer.country).toBe('MX');
-        expect(customer.kycStatus).toBe('not_started');
-        expect(customer.bankAccountId).toMatch(UUID_PATTERN);
-        expect(customer.createdAt).toBeTruthy();
-        expect(customer.updatedAt).toBeTruthy();
-    });
-
-    it('throws MISSING_PUBLIC_KEY when publicKey is empty', async () => {
-        const client = createClient();
-        await expect(
-            client.createCustomer({ publicKey: '', email: 'x@y.z' }),
-        ).rejects.toMatchObject({
-            name: 'EtherfuseError',
-            code: 'MISSING_PUBLIC_KEY',
-            statusCode: 400,
-        });
-    });
-
-    it('throws INVALID_PUBLIC_KEY for malformed Stellar keys', async () => {
-        const client = createClient();
-        await expect(
-            client.createCustomer({ publicKey: 'not-a-stellar-key' }),
-        ).rejects.toMatchObject({
-            name: 'EtherfuseError',
-            code: 'INVALID_PUBLIC_KEY',
-            statusCode: 400,
-        });
-    });
-
-    it('recovers existing customer + bank account on 409 conflict', async () => {
-        const client = createClient();
-        const existingCustomerId = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
-        const existingBankAccountId = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
-
-        server.use(
-            http.post(`${BASE_URL}/ramp/onboarding-url`, () =>
-                HttpResponse.json(
-                    {
-                        error: {
-                            code: 'CONFLICT',
-                            message: `Wallet already registered; see org: ${existingCustomerId}`,
-                        },
-                    },
-                    { status: 409 },
-                ),
-            ),
-            http.post(`${BASE_URL}/ramp/customer/${existingCustomerId}/bank-accounts`, () =>
-                HttpResponse.json({
-                    items: [
-                        {
-                            bankAccountId: existingBankAccountId,
-                            customerId: existingCustomerId,
-                            createdAt: '2026-01-01T00:00:00Z',
-                            updatedAt: '2026-01-01T00:00:00Z',
-                            abbrClabe: '1234...5678',
-                            compliant: true,
-                            status: 'active',
-                        },
-                    ],
-                    totalItems: 1,
-                    pageSize: 100,
-                    pageNumber: 0,
-                    totalPages: 1,
-                }),
-            ),
-        );
-
-        const customer = await client.createCustomer({
-            publicKey: STELLAR_PUBKEY,
-            email: 'alice@example.com',
-        });
-
-        expect(customer.id).toBe(existingCustomerId);
-        expect(customer.bankAccountId).toBe(existingBankAccountId);
-    });
-
-    it('re-throws 409 when message does not match the recovery pattern', async () => {
-        const client = createClient();
-        server.use(
-            http.post(`${BASE_URL}/ramp/onboarding-url`, () =>
-                HttpResponse.json(
-                    { error: { code: 'CONFLICT', message: 'something else' } },
-                    { status: 409 },
-                ),
-            ),
-        );
-        await expect(client.createCustomer({ publicKey: STELLAR_PUBKEY })).rejects.toMatchObject({
-            statusCode: 409,
-        });
-    });
-
-    it('completes 409 recovery with undefined bankAccountId when bank-account lookup throws', async () => {
-        const client = createClient();
-        const existingCustomerId = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
-
-        server.use(
-            http.post(`${BASE_URL}/ramp/onboarding-url`, () =>
-                HttpResponse.json(
-                    {
-                        error: {
-                            code: 'CONFLICT',
-                            message: `already registered; see org: ${existingCustomerId}`,
-                        },
-                    },
-                    { status: 409 },
-                ),
-            ),
-            http.post(`${BASE_URL}/ramp/customer/${existingCustomerId}/bank-accounts`, () =>
-                HttpResponse.json(
-                    { error: { code: 'INTERNAL', message: 'boom' } },
-                    { status: 500 },
-                ),
-            ),
-        );
-
-        const customer = await client.createCustomer({ publicKey: STELLAR_PUBKEY });
-        expect(customer.id).toBe(existingCustomerId);
-        expect(customer.bankAccountId).toBeUndefined();
-    });
-
-    it('re-throws non-409 errors verbatim', async () => {
-        const client = createClient();
-        server.use(
-            http.post(`${BASE_URL}/ramp/onboarding-url`, () =>
-                HttpResponse.json(
-                    { error: { code: 'BAD_REQUEST', message: 'invalid' } },
-                    { status: 400 },
-                ),
-            ),
-        );
-        await expect(client.createCustomer({ publicKey: STELLAR_PUBKEY })).rejects.toMatchObject({
-            code: 'BAD_REQUEST',
-            statusCode: 400,
-        });
+        const a = await client.organizationIdFor(STELLAR_PUBKEY);
+        const b = await client.organizationIdFor(STELLAR_PUBKEY);
+        const c = await client.organizationIdFor(OTHER_PUBKEY);
+        expect(a).toMatch(UUID_PATTERN);
+        expect(a[14]).toBe('5');
+        expect('89ab').toContain(a[19]);
+        expect(b).toBe(a);
+        expect(c).not.toBe(a);
     });
 });
 
-// ---------------------------------------------------------------------------
-// getCustomer
-// ---------------------------------------------------------------------------
-
-describe('getCustomer', () => {
-    it('returns the customer on success', async () => {
+describe('ensureOrganization', () => {
+    it('POSTs /organization with the derived id and userInfo', async () => {
         const client = createClient();
+        const expectedId = await client.organizationIdFor(STELLAR_PUBKEY);
+        let body: Record<string, unknown> | undefined;
+        let auth: string | null = null;
         server.use(
-            http.get(`${BASE_URL}/ramp/customer/cust-1`, () =>
-                HttpResponse.json({
-                    customerId: 'cust-1',
-                    displayName: null,
-                    createdAt: '2026-01-01T00:00:00Z',
-                    updatedAt: '2026-01-02T00:00:00Z',
+            http.post(`${BASE_URL}/organization`, async ({ request }) => {
+                body = (await request.json()) as Record<string, unknown>;
+                auth = request.headers.get('authorization');
+                return HttpResponse.json(organizationCreate, { status: 201 });
+            }),
+        );
+
+        const org = await client.ensureOrganization({
+            stellarPublicKey: STELLAR_PUBKEY,
+            email: 'user@example.com',
+            displayName: 'Probe MX',
+        });
+
+        expect(body).toMatchObject({
+            id: expectedId,
+            accountType: 'personal',
+            displayName: 'Probe MX',
+            userInfo: { displayName: 'Probe MX', email: 'user@example.com' },
+        });
+        expect(auth).toBe(API_KEY);
+        expect(org.id).toBe(organizationCreate.id);
+        expect(org.accountType).toBe('personal');
+        expect(org.approvedAt).toBeNull();
+    });
+
+    it('falls back to GET on 409', async () => {
+        const client = createClient();
+        const expectedId = await client.organizationIdFor(STELLAR_PUBKEY);
+        let getPath = '';
+        server.use(
+            http.post(`${BASE_URL}/organization`, () =>
+                HttpResponse.json(organization409, {
+                    status: 409,
+                    headers: { 'Content-Type': 'application/problem+json' },
                 }),
             ),
+            http.get(`${BASE_URL}/organization/:id`, ({ request }) => {
+                getPath = new URL(request.url).pathname;
+                return HttpResponse.json(organizationGet);
+            }),
         );
 
-        const customer = await client.getCustomer('cust-1');
-        expect(customer).toMatchObject({
-            id: 'cust-1',
-            kycStatus: 'not_started',
-            createdAt: '2026-01-01T00:00:00Z',
-            updatedAt: '2026-01-02T00:00:00Z',
+        const org = await client.ensureOrganization({
+            stellarPublicKey: STELLAR_PUBKEY,
+            email: 'user@example.com',
+            displayName: 'Probe MX',
         });
-    });
 
-    it('returns null on 404', async () => {
-        const client = createClient();
-        server.use(
-            http.get(`${BASE_URL}/ramp/customer/missing`, () =>
-                HttpResponse.json(
-                    { error: { code: 'NOT_FOUND', message: 'no customer' } },
-                    { status: 404 },
-                ),
-            ),
-        );
-        expect(await client.getCustomer('missing')).toBeNull();
-    });
-
-    it('throws MISSING_CUSTOMER_ID when called with empty id', async () => {
-        const client = createClient();
-        await expect(client.getCustomer('')).rejects.toMatchObject({
-            code: 'MISSING_CUSTOMER_ID',
-            statusCode: 400,
-        });
+        expect(getPath).toBe(`/organization/${expectedId}`);
+        expect(org.id).toBe(organizationGet.id);
+        expect(org.displayName).toBe('Probe MX');
     });
 });
 
-// ---------------------------------------------------------------------------
-// getQuote
-// ---------------------------------------------------------------------------
-
-describe('getQuote', () => {
-    it('resolves symbol → CODE:ISSUER via /ramp/assets and returns a quote', async () => {
-        const client = createClient();
-        server.use(
-            http.get(`${BASE_URL}/ramp/assets`, ({ request }) => {
-                const url = new URL(request.url);
-                expect(url.searchParams.get('blockchain')).toBe('stellar');
-                expect(url.searchParams.get('currency')).toBe('mxn');
-                expect(url.searchParams.get('wallet')).toBe(STELLAR_PUBKEY);
-                return HttpResponse.json({
-                    assets: [
-                        {
-                            symbol: 'CETES',
-                            identifier: 'CETES:GCRYUGD5',
-                            name: 'CETES',
-                            currency: 'MXN',
-                            balance: null,
-                            image: null,
-                        },
-                    ],
-                });
-            }),
-            http.post(`${BASE_URL}/ramp/quote`, async ({ request }) => {
-                const body = (await request.json()) as Record<string, unknown>;
-                expect(body.quoteAssets).toMatchObject({
-                    type: 'onramp',
-                    sourceAsset: 'MXN',
-                    targetAsset: 'CETES:GCRYUGD5',
-                });
-                expect(body.sourceAmount).toBe('1000');
-                // Stellar on-ramp quotes include the destination wallet so the
-                // quote fee can cover one-time account/trustline onboarding.
-                expect(body.walletAddress).toBe(STELLAR_PUBKEY);
-                return HttpResponse.json({
-                    quoteId: 'q-1',
-                    customerId: 'cust-1',
-                    blockchain: 'stellar',
-                    quoteAssets: {
-                        type: 'onramp',
-                        sourceAsset: 'MXN',
-                        targetAsset: 'CETES:GCRYUGD5',
-                    },
-                    sourceAmount: '1000',
-                    destinationAmount: '950',
-                    exchangeRate: '0.95',
-                    feeBps: '20',
-                    feeAmount: '2',
-                    destinationAmountAfterFee: '948',
-                    createdAt: '2026-01-01T00:00:00Z',
-                    updatedAt: '2026-01-01T00:00:00Z',
-                    expiresAt: '2026-01-01T00:02:00Z',
-                });
-            }),
+describe('fetchFn', () => {
+    it('uses an injected fetchFn when provided', async () => {
+        const fetchFn = vi.fn(
+            async (_input: RequestInfo | URL, _init?: RequestInit) =>
+                new Response(JSON.stringify(organizationGet), { status: 200 }),
         );
-
-        const quote = await client.getQuote({
-            fromAsset: 'MXN',
-            toAsset: 'CETES',
-            sourceAmount: '1000',
-            customerId: 'cust-1',
-            stellarAddress: STELLAR_PUBKEY,
+        const client = new EtherfuseClient({
+            apiKey: API_KEY,
+            baseUrl: BASE_URL,
+            fetchFn: fetchFn as typeof fetch,
         });
 
-        expect(quote).toMatchObject({
-            id: 'q-1',
-            ramp: 'onramp',
-            sourceAsset: 'MXN',
-            targetAsset: 'CETES:GCRYUGD5',
-            destinationAmount: '948', // after-fee preferred
-            exchangeRate: '0.95',
-            fee: '2',
-            feeBps: '20',
-        });
-    });
-
-    it('skips /ramp/assets when both fromAsset and toAsset are pre-resolved CODE:ISSUER strings', async () => {
-        const client = createClient();
-        let assetsHit = false;
-        server.use(
-            http.get(`${BASE_URL}/ramp/assets`, () => {
-                assetsHit = true;
-                return HttpResponse.json({ assets: [] });
-            }),
-            http.post(`${BASE_URL}/ramp/quote`, async ({ request }) => {
-                const body = (await request.json()) as Record<string, unknown>;
-                expect(body.quoteAssets).toMatchObject({
-                    type: 'offramp',
-                    sourceAsset: 'CETES:GCRYUGD5',
-                    targetAsset: 'USDC:GA1234',
-                });
-                return HttpResponse.json({
-                    quoteId: 'q-swap',
-                    customerId: '',
-                    blockchain: 'stellar',
-                    quoteAssets: {
-                        type: 'offramp',
-                        sourceAsset: 'CETES:GCRYUGD5',
-                        targetAsset: 'USDC:GA1234',
-                    },
-                    sourceAmount: '50',
-                    destinationAmount: '50',
-                    exchangeRate: '1',
-                    feeBps: null,
-                    feeAmount: null,
-                    destinationAmountAfterFee: null,
-                    createdAt: '2026-01-01T00:00:00Z',
-                    updatedAt: '2026-01-01T00:00:00Z',
-                    expiresAt: '2026-01-01T00:02:00Z',
-                });
-            }),
-        );
-
-        await client.getQuote({
-            fromAsset: 'CETES:GCRYUGD5',
-            toAsset: 'USDC:GA1234',
-            sourceAmount: '50',
-        });
-        expect(assetsHit).toBe(false);
-    });
-
-    it('detects off-ramp direction when source is CODE:ISSUER and target is fiat', async () => {
-        const client = createClient();
-        server.use(
-            http.get(`${BASE_URL}/ramp/assets`, () =>
-                HttpResponse.json({
-                    assets: [
-                        {
-                            symbol: 'MXN',
-                            identifier: 'MXN',
-                            name: 'MXN',
-                            currency: 'MXN',
-                            balance: null,
-                            image: null,
-                        },
-                    ],
-                }),
-            ),
-            http.post(`${BASE_URL}/ramp/quote`, async ({ request }) => {
-                const body = (await request.json()) as Record<string, unknown>;
-                expect(body.quoteAssets).toMatchObject({
-                    type: 'offramp',
-                    sourceAsset: 'CETES:GCRYUGD5',
-                    targetAsset: 'MXN',
-                });
-                // walletAddress only applies to on-ramps (it funds the
-                // destination Stellar wallet); off-ramps must not send it.
-                expect(body).not.toHaveProperty('walletAddress');
-                return HttpResponse.json({
-                    quoteId: 'q-off',
-                    customerId: '',
-                    blockchain: 'stellar',
-                    quoteAssets: {
-                        type: 'offramp',
-                        sourceAsset: 'CETES:GCRYUGD5',
-                        targetAsset: 'MXN',
-                    },
-                    sourceAmount: '50',
-                    destinationAmount: '500',
-                    exchangeRate: '10',
-                    feeBps: null,
-                    feeAmount: null,
-                    destinationAmountAfterFee: null,
-                    createdAt: '2026-01-01T00:00:00Z',
-                    updatedAt: '2026-01-01T00:00:00Z',
-                    expiresAt: '2026-01-01T00:02:00Z',
-                });
-            }),
-        );
-
-        const quote = await client.getQuote({
-            fromAsset: 'CETES:GCRYUGD5',
-            toAsset: 'MXN',
-            sourceAmount: '50',
-            stellarAddress: STELLAR_PUBKEY,
+        const org = await client.ensureOrganization({
+            stellarPublicKey: STELLAR_PUBKEY,
+            email: 'user@example.com',
+            displayName: 'Probe MX',
         });
 
-        expect(quote.ramp).toBe('offramp');
-        expect(quote.fee).toBe('0');
-        expect(quote.feeBps).toBeUndefined();
-        expect(quote.destinationAmount).toBe('500');
-    });
-
-    it('serializes sourceAmount as a string even when a number is passed', async () => {
-        // Regression: Etherfuse's API rejects numeric `sourceAmount` with a
-        // 400 ("invalid type: integer, expected a string"). Svelte's
-        // `<input type="number">` bindings leak numbers despite the type
-        // signature, so the client coerces defensively.
-        const client = createClient();
-        let bodyText = '';
-        server.use(
-            http.get(`${BASE_URL}/ramp/assets`, () =>
-                HttpResponse.json({
-                    assets: [
-                        {
-                            symbol: 'CETES',
-                            identifier: 'CETES:GCRYUGD5',
-                            name: 'CETES',
-                            currency: 'MXN',
-                            balance: null,
-                            image: null,
-                        },
-                    ],
-                }),
-            ),
-            http.post(`${BASE_URL}/ramp/quote`, async ({ request }) => {
-                bodyText = await request.text();
-                return HttpResponse.json({
-                    quoteId: 'q-num',
-                    customerId: '',
-                    blockchain: 'stellar',
-                    quoteAssets: {
-                        type: 'onramp',
-                        sourceAsset: 'MXN',
-                        targetAsset: 'CETES:GCRYUGD5',
-                    },
-                    sourceAmount: '500',
-                    destinationAmount: '475',
-                    exchangeRate: '0.95',
-                    feeBps: null,
-                    feeAmount: null,
-                    destinationAmountAfterFee: null,
-                    createdAt: '2026-01-01T00:00:00Z',
-                    updatedAt: '2026-01-01T00:00:00Z',
-                    expiresAt: '2026-01-01T00:02:00Z',
-                });
-            }),
-        );
-
-        await client.getQuote({
-            fromAsset: 'MXN',
-            toAsset: 'CETES',
-            // Cast through unknown to bypass the string-only type guard; this
-            // mirrors what happens at runtime when `<input type="number">`
-            // assigns a number to a `string`-typed binding.
-            sourceAmount: 500 as unknown as string,
-            stellarAddress: STELLAR_PUBKEY,
-        });
-
-        expect(bodyText).toContain('"sourceAmount":"500"');
-        expect(bodyText).not.toContain('"sourceAmount":500');
+        expect(fetchFn).toHaveBeenCalledTimes(1);
+        expect(fetchFn.mock.calls[0][0]).toBe(`${BASE_URL}/organization`);
+        expect(org.id).toBe(organizationGet.id);
     });
 });
 
-// ---------------------------------------------------------------------------
-// createOnRampOrder / getOnRampOrder
-// ---------------------------------------------------------------------------
-
-describe('createOnRampOrder', () => {
-    it('auto-fetches bankAccountId when omitted and maps SPEI deposit instructions', async () => {
-        const client = createClient();
-        server.use(
-            http.post(`${BASE_URL}/ramp/customer/cust-1/bank-accounts`, () =>
-                HttpResponse.json({
-                    items: [
-                        {
-                            bankAccountId: 'bank-spei',
-                            customerId: 'cust-1',
-                            createdAt: '2026-01-01T00:00:00Z',
-                            updatedAt: '2026-01-01T00:00:00Z',
-                            abbrClabe: '1234...5678',
-                            compliant: true,
-                            status: 'active',
-                        },
-                    ],
-                    totalItems: 1,
-                    pageSize: 100,
-                    pageNumber: 0,
-                    totalPages: 1,
-                }),
-            ),
-            http.post(`${BASE_URL}/ramp/order`, async ({ request }) => {
-                const body = (await request.json()) as Record<string, unknown>;
-                expect(body.bankAccountId).toBe('bank-spei');
-                expect(body.publicKey).toBe(STELLAR_PUBKEY);
-                expect(body.quoteId).toBe('q-1');
-                return HttpResponse.json({
-                    onramp: {
-                        orderId: 'order-1',
-                        depositAmount: '1000',
-                        depositClabe: '012180001234567890',
-                        depositBankName: 'BBVA',
-                        depositAccountHolder: 'Etherfuse SPEI',
-                    },
-                });
-            }),
-        );
-
-        const order = await client.createOnRampOrder({
-            customerId: 'cust-1',
-            quoteId: 'q-1',
-            publicKey: STELLAR_PUBKEY,
-        });
-
-        expect(order.id).toBe('order-1');
-        expect(order.status).toBe('created');
-        const deposit = order.deposit as EtherfuseSpeiDeposit | undefined;
-        expect(deposit?.rail).toBe('spei');
-        expect(deposit?.clabe).toBe('012180001234567890');
-        expect(deposit?.bankName).toBe('BBVA');
-        expect(deposit?.beneficiary).toBe('Etherfuse SPEI');
-        expect(deposit?.amount).toBe('1000');
-    });
-
-    it('maps PIX deposit fields when present', async () => {
-        const client = createClient();
-        server.use(
-            http.post(`${BASE_URL}/ramp/order`, () =>
-                HttpResponse.json({
-                    onramp: {
-                        orderId: 'order-pix',
-                        depositAmount: '500',
-                        depositPixKey: 'cpf@etherfuse',
-                        depositPixKeyType: 'email',
-                        depositPixCode: '00020126...',
-                        beneficiary: 'Etherfuse BR',
-                    },
-                }),
-            ),
-        );
-
-        const order = await client.createOnRampOrder({
-            customerId: 'cust-1',
-            quoteId: 'q-1',
-            publicKey: STELLAR_PUBKEY,
-            bankAccountId: 'bank-pix',
-        });
-
-        const deposit = order.deposit as EtherfusePixDeposit | undefined;
-        expect(deposit?.rail).toBe('pix');
-        expect(deposit?.pixCode).toBe('00020126...');
-        expect(deposit?.pixKey).toBe('cpf@etherfuse');
-        expect(deposit?.pixKeyType).toBe('email');
-        expect(deposit?.beneficiary).toBe('Etherfuse BR');
-    });
-
-    it('throws NO_BANK_ACCOUNT when customer has no registered accounts and none was provided', async () => {
-        const client = createClient();
-        server.use(
-            http.post(`${BASE_URL}/ramp/customer/cust-empty/bank-accounts`, () =>
-                HttpResponse.json({
-                    items: [],
-                    totalItems: 0,
-                    pageSize: 100,
-                    pageNumber: 0,
-                    totalPages: 0,
-                }),
-            ),
-        );
-        await expect(
-            client.createOnRampOrder({
-                customerId: 'cust-empty',
-                quoteId: 'q-1',
-                publicKey: STELLAR_PUBKEY,
-            }),
-        ).rejects.toMatchObject({ code: 'NO_BANK_ACCOUNT', statusCode: 400 });
-    });
-});
-
-describe('getOnRampOrder', () => {
-    it('maps order response with PIX deposit and fee fields', async () => {
-        const client = createClient();
-        server.use(
-            http.get(`${BASE_URL}/ramp/order/order-1`, () =>
-                HttpResponse.json({
-                    orderId: 'order-1',
-                    customerId: 'cust-1',
-                    createdAt: '2026-01-01T00:00:00Z',
-                    updatedAt: '2026-01-01T00:01:00Z',
-                    amountInFiat: '500',
-                    amountInTokens: '1.5',
-                    walletId: '',
-                    bankAccountId: 'bank-pix',
-                    depositPixCode: '00020126...',
-                    depositPixKey: 'cpf@etherfuse',
-                    depositPixKeyType: 'email',
-                    orderType: 'onramp',
-                    status: 'funded',
-                    statusPage: 'https://etherfuse.test/orders/order-1',
-                    feeBps: 20,
-                    feeAmountInFiat: '1',
-                }),
-            ),
-        );
-
-        const order = await client.getOnRampOrder('order-1');
-        expect(order).toMatchObject({
-            id: 'order-1',
-            status: 'funded',
-            amountInFiat: '500',
-            amountInTokens: '1.5',
-            feeBps: 20,
-            feeAmountInFiat: '1',
-            statusPage: 'https://etherfuse.test/orders/order-1',
-        });
-        const deposit = order!.deposit as EtherfusePixDeposit;
-        expect(deposit.rail).toBe('pix');
-        expect(deposit.pixCode).toBe('00020126...');
-    });
-
-    it('maps SPEI deposit, bank metadata, and Stellar claim fields', async () => {
-        const client = createClient();
-        server.use(
-            http.get(`${BASE_URL}/ramp/order/order-spei`, () =>
-                HttpResponse.json({
-                    orderId: 'order-spei',
-                    customerId: 'cust-1',
-                    createdAt: '2026-01-01T00:00:00Z',
-                    updatedAt: '2026-01-01T00:01:00Z',
-                    amountInFiat: '1000',
-                    amountInTokens: '997',
-                    walletId: '',
-                    bankAccountId: 'bank-spei',
-                    depositClabe: '012180001234567890',
-                    depositBankName: 'STP',
-                    depositAccountHolder: 'Etherfuse MX',
-                    orderType: 'onramp',
-                    status: 'completed',
-                    statusPage: 'https://etherfuse.test/orders/order-spei',
-                    // Returned on completed Stellar onramps to a new/trustline-less
-                    // wallet. The user signs this to claim their tokens.
-                    stellarClaimableBalanceId: '00000000abc123',
-                    stellarClaimTransaction: 'AAAAAgAAAACCLAIM_XDR===',
-                }),
-            ),
-        );
-
-        const order = await client.getOnRampOrder('order-spei');
-        const deposit = order!.deposit as EtherfuseSpeiDeposit;
-        expect(deposit.rail).toBe('spei');
-        expect(deposit.clabe).toBe('012180001234567890');
-        expect(deposit.bankName).toBe('STP');
-        expect(deposit.beneficiary).toBe('Etherfuse MX');
-        expect(order?.stellarClaimableBalanceId).toBe('00000000abc123');
-        expect(order?.stellarClaimTransaction).toBe('AAAAAgAAAACCLAIM_XDR===');
-    });
-
-    it('returns null on 404', async () => {
-        const client = createClient();
-        server.use(
-            http.get(`${BASE_URL}/ramp/order/missing`, () =>
-                HttpResponse.json(
-                    { error: { code: 'NOT_FOUND', message: 'no order' } },
-                    { status: 404 },
-                ),
-            ),
-        );
-        expect(await client.getOnRampOrder('missing')).toBeNull();
-    });
-
-    it('passes through unmapped status strings without transformation', async () => {
-        const client = createClient();
-        server.use(
-            http.get(`${BASE_URL}/ramp/order/order-x`, () =>
-                HttpResponse.json({
-                    orderId: 'order-x',
-                    customerId: 'cust-1',
-                    createdAt: '',
-                    updatedAt: '',
-                    walletId: '',
-                    bankAccountId: '',
-                    orderType: 'onramp',
-                    status: 'created',
-                    statusPage: '',
-                }),
-            ),
-        );
-        const order = await client.getOnRampOrder('order-x');
-        expect(order?.status).toBe('created');
-    });
-});
-
-// ---------------------------------------------------------------------------
-// createOffRampOrder / getOffRampOrder
-// ---------------------------------------------------------------------------
-
-describe('createOffRampOrder', () => {
-    it('creates an off-ramp order with burnTransaction undefined (deferred signing)', async () => {
-        const client = createClient();
-        server.use(
-            http.post(`${BASE_URL}/ramp/order`, async ({ request }) => {
-                const body = (await request.json()) as Record<string, unknown>;
-                expect(body.bankAccountId).toBe('bank-1');
-                expect(body.quoteId).toBe('q-off');
-                expect(body.memo).toBe('refund-123');
-                return HttpResponse.json({ offramp: { orderId: 'order-off-1' } });
-            }),
-        );
-
-        const order = await client.createOffRampOrder({
-            customerId: 'cust-1',
-            quoteId: 'q-off',
-            publicKey: STELLAR_PUBKEY,
-            bankAccountId: 'bank-1',
-            memo: 'refund-123',
-        });
-
-        expect(order.id).toBe('order-off-1');
-        expect(order.status).toBe('created');
-        expect(order.bankAccountId).toBe('bank-1');
-        expect(order.burnTransaction).toBeUndefined();
-    });
-
-    it('requests anchor mode and maps the anchor payment details', async () => {
-        const client = createClient();
-        server.use(
-            http.post(`${BASE_URL}/ramp/order`, async ({ request }) => {
-                const body = (await request.json()) as Record<string, unknown>;
-                expect(body.useAnchor).toBe(true);
-                return HttpResponse.json({
-                    offramp: {
-                        orderId: 'order-anchor',
-                        withdrawAnchorAccount:
-                            'GABPM7AXXSE27X3NIN5IVSFCW5AWQLF3RFGUZCW3USNFRZCHLU6CC3SN',
-                        withdrawMemo: 'RkFLRU1FTU8xMjM0NTY3ODkw',
-                        withdrawMemoType: 'hash',
-                    },
-                });
-            }),
-        );
-
-        const order = await client.createOffRampOrder({
-            customerId: 'cust-1',
-            quoteId: 'q-off',
-            publicKey: STELLAR_PUBKEY,
-            bankAccountId: 'bank-1',
-            useAnchor: true,
-        });
-
-        expect(order.isAnchorOrder).toBe(true);
-        expect(order.anchorAccount).toBe(
-            'GABPM7AXXSE27X3NIN5IVSFCW5AWQLF3RFGUZCW3USNFRZCHLU6CC3SN',
-        );
-        expect(order.anchorMemo).toBe('RkFLRU1FTU8xMjM0NTY3ODkw');
-        expect(order.anchorMemoType).toBe('hash');
-        expect(order.burnTransaction).toBeUndefined();
-    });
-
-    it('omits useAnchor from the request body for the default burn flow', async () => {
-        const client = createClient();
-        server.use(
-            http.post(`${BASE_URL}/ramp/order`, async ({ request }) => {
-                const body = (await request.json()) as Record<string, unknown>;
-                expect(body).not.toHaveProperty('useAnchor');
-                return HttpResponse.json({ offramp: { orderId: 'order-burn' } });
-            }),
-        );
-        const order = await client.createOffRampOrder({
-            customerId: 'cust-1',
-            quoteId: 'q-off',
-            publicKey: STELLAR_PUBKEY,
-            bankAccountId: 'bank-1',
-        });
-        expect(order.isAnchorOrder).toBeUndefined();
-    });
-});
-
-describe('getOffRampOrder', () => {
-    it('returns the burnTransaction XDR once Etherfuse has prepared it', async () => {
-        const client = createClient();
-        const xdr = 'AAAAAgAAAACTEST_BURN_XDR===';
-        server.use(
-            http.get(`${BASE_URL}/ramp/order/order-off-1`, () =>
-                HttpResponse.json({
-                    orderId: 'order-off-1',
-                    customerId: 'cust-1',
-                    createdAt: '2026-01-01T00:00:00Z',
-                    updatedAt: '2026-01-01T00:05:00Z',
-                    amountInTokens: '50',
-                    amountInFiat: '500',
-                    walletId: '',
-                    bankAccountId: 'bank-1',
-                    burnTransaction: xdr,
-                    orderType: 'offramp',
-                    status: 'created',
-                    statusPage: 'https://etherfuse.test/orders/order-off-1',
-                    feeBps: 25,
-                    feeAmountInFiat: '1.25',
-                }),
-            ),
-        );
-
-        const order = await client.getOffRampOrder('order-off-1');
-        expect(order?.burnTransaction).toBe(xdr);
-        expect(order?.amountInTokens).toBe('50');
-        expect(order?.amountInFiat).toBe('500');
-        expect(order?.feeBps).toBe(25);
-        expect(order?.statusPage).toBe('https://etherfuse.test/orders/order-off-1');
-    });
-
-    it('maps anchor-mode payment details from an order fetch', async () => {
-        const client = createClient();
-        server.use(
-            http.get(`${BASE_URL}/ramp/order/order-anchor`, () =>
-                HttpResponse.json({
-                    orderId: 'order-anchor',
-                    customerId: 'cust-1',
-                    createdAt: '2026-01-01T00:00:00Z',
-                    updatedAt: '2026-01-01T00:05:00Z',
-                    amountInTokens: '50',
-                    amountInFiat: '500',
-                    walletId: '',
-                    bankAccountId: 'bank-1',
-                    isAnchorOrder: true,
-                    withdrawAnchorAccount:
-                        'GABPM7AXXSE27X3NIN5IVSFCW5AWQLF3RFGUZCW3USNFRZCHLU6CC3SN',
-                    withdrawMemo: 'RkFLRU1FTU8xMjM0NTY3ODkw',
-                    withdrawMemoType: 'hash',
-                    orderType: 'offramp',
-                    status: 'created',
-                    statusPage: '',
-                }),
-            ),
-        );
-        const order = await client.getOffRampOrder('order-anchor');
-        expect(order?.isAnchorOrder).toBe(true);
-        expect(order?.anchorAccount).toBe(
-            'GABPM7AXXSE27X3NIN5IVSFCW5AWQLF3RFGUZCW3USNFRZCHLU6CC3SN',
-        );
-        expect(order?.anchorMemo).toBe('RkFLRU1FTU8xMjM0NTY3ODkw');
-        expect(order?.anchorMemoType).toBe('hash');
-    });
-
-    it('passes through the terminal `finalized` status (reversal window elapsed)', async () => {
-        const client = createClient();
-        server.use(
-            http.get(`${BASE_URL}/ramp/order/order-final`, () =>
-                HttpResponse.json({
-                    orderId: 'order-final',
-                    customerId: 'cust-1',
-                    createdAt: '2026-01-01T00:00:00Z',
-                    updatedAt: '2026-01-01T01:00:00Z',
-                    amountInTokens: '50',
-                    amountInFiat: '500',
-                    walletId: '',
-                    bankAccountId: 'bank-1',
-                    orderType: 'offramp',
-                    status: 'finalized',
-                    statusPage: '',
-                }),
-            ),
-        );
-        const order = await client.getOffRampOrder('order-final');
-        expect(order?.status).toBe('finalized');
-    });
-
-    it('returns null on 404', async () => {
-        const client = createClient();
-        server.use(
-            http.get(`${BASE_URL}/ramp/order/none`, () =>
-                HttpResponse.json(
-                    { error: { code: 'NOT_FOUND', message: 'no order' } },
-                    { status: 404 },
-                ),
-            ),
-        );
-        expect(await client.getOffRampOrder('none')).toBeNull();
-    });
-});
-
-// ---------------------------------------------------------------------------
-// listBankAccounts
-// ---------------------------------------------------------------------------
-
-describe('listBankAccounts', () => {
-    it('maps SPEI and PIX accounts by inspecting the response fields', async () => {
-        const client = createClient();
-        server.use(
-            http.post(`${BASE_URL}/ramp/customer/cust-1/bank-accounts`, () =>
-                HttpResponse.json({
-                    items: [
-                        {
-                            bankAccountId: 'bank-spei',
-                            customerId: 'cust-1',
-                            createdAt: '2026-01-01T00:00:00Z',
-                            updatedAt: '2026-01-01T00:00:00Z',
-                            abbrClabe: '1234...5678',
-                            label: 'Alice BBVA',
-                            compliant: true,
-                            status: 'active',
-                        },
-                        {
-                            bankAccountId: 'bank-pix',
-                            customerId: 'cust-1',
-                            createdAt: '2026-01-02T00:00:00Z',
-                            updatedAt: '2026-01-02T00:00:00Z',
-                            pixKey: 'cpf@etherfuse',
-                            pixKeyType: 'email',
-                            accountHolderName: 'Alice',
-                            compliant: true,
-                            status: 'active',
-                        },
-                    ],
-                    totalItems: 2,
-                    pageSize: 100,
-                    pageNumber: 0,
-                    totalPages: 1,
-                }),
-            ),
-        );
-
-        const accounts = await client.listBankAccounts('cust-1');
-        expect(accounts).toHaveLength(2);
-
-        const spei = accounts[0];
-        expect(spei).toMatchObject({
-            id: 'bank-spei',
-            rail: 'spei',
-            accountIdentifier: '1234...5678',
-            // Account holder name comes from the `label` field on real accounts.
-            accountHolderName: 'Alice BBVA',
-            compliant: true,
-            status: 'active',
-        });
-
-        const pix = accounts[1];
-        expect(pix).toMatchObject({
-            id: 'bank-pix',
-            rail: 'pix',
-            accountIdentifier: 'cpf@etherfuse',
-            accountHolderName: 'Alice',
-        });
-    });
-
-    it('returns an empty array on 404', async () => {
-        const client = createClient();
-        server.use(
-            http.post(`${BASE_URL}/ramp/customer/no-such/bank-accounts`, () =>
-                HttpResponse.json({ error: { code: 'NOT_FOUND', message: '' } }, { status: 404 }),
-            ),
-        );
-        expect(await client.listBankAccounts('no-such')).toEqual([]);
-    });
-});
-
-// ---------------------------------------------------------------------------
-// KYC
-// ---------------------------------------------------------------------------
-
-describe('getKycUrl', () => {
-    it('returns the presigned URL on success', async () => {
-        const client = createClient();
-        server.use(
-            http.post(`${BASE_URL}/ramp/onboarding-url`, async ({ request }) => {
-                const body = (await request.json()) as Record<string, unknown>;
-                expect(body.customerId).toBe('cust-1');
-                expect(body.bankAccountId).toBe('bank-1');
-                expect(body.publicKey).toBe(STELLAR_PUBKEY);
-                return HttpResponse.json({ presigned_url: 'https://onboard.test/xyz' });
-            }),
-        );
-
-        const url = await client.getKycUrl({
-            customerId: 'cust-1',
-            publicKey: STELLAR_PUBKEY,
-            bankAccountId: 'bank-1',
-        });
-        expect(url).toBe('https://onboard.test/xyz');
-    });
-
-    it('generates a fresh bankAccountId when omitted', async () => {
-        const client = createClient();
-        server.use(
-            http.post(`${BASE_URL}/ramp/onboarding-url`, async ({ request }) => {
-                const body = (await request.json()) as Record<string, unknown>;
-                expect(body.bankAccountId).toMatch(UUID_PATTERN);
-                return HttpResponse.json({ presigned_url: 'https://onboard.test/abc' });
-            }),
-        );
-        await client.getKycUrl({ customerId: 'cust-1', publicKey: STELLAR_PUBKEY });
-    });
-
-    it('throws MISSING_PUBLIC_KEY when publicKey is empty', async () => {
-        const client = createClient();
-        await expect(
-            client.getKycUrl({ customerId: 'cust-1', publicKey: '' }),
-        ).rejects.toMatchObject({ code: 'MISSING_PUBLIC_KEY', statusCode: 400 });
-    });
-});
-
-describe('getKycStatus', () => {
-    it.each([
-        ['not_started'],
-        ['proposed'],
-        ['approved'],
-        ['approved_chain_deploying'],
-        ['rejected'],
-    ] as const)('returns the native status %s', async (status) => {
-        const client = createClient();
-        server.use(
-            http.get(`${BASE_URL}/ramp/customer/cust-1/kyc/${STELLAR_PUBKEY}`, () =>
-                HttpResponse.json({
-                    customerId: 'cust-1',
-                    walletPublicKey: STELLAR_PUBKEY,
-                    status,
-                }),
-            ),
-        );
-        expect(await client.getKycStatus({ customerId: 'cust-1', publicKey: STELLAR_PUBKEY })).toBe(
-            status,
-        );
-    });
-
-    it('throws MISSING_PUBLIC_KEY when publicKey is empty', async () => {
-        const client = createClient();
-        await expect(
-            client.getKycStatus({ customerId: 'cust-1', publicKey: '' }),
-        ).rejects.toMatchObject({ code: 'MISSING_PUBLIC_KEY', statusCode: 400 });
-    });
-});
-
-describe('submitKycIdentity / submitKycDocuments', () => {
-    it('POSTs identity to /ramp/customer/{id}/kyc', async () => {
-        const client = createClient();
-        const identity: EtherfuseKycIdentityRequest = {
-            pubkey: STELLAR_PUBKEY,
-            identity: {
-                name: { givenName: 'Alice', familyName: 'Doe' },
-                dateOfBirth: '1990-01-15',
-                address: {
-                    street: '123 Main',
-                    city: 'CDMX',
-                    region: 'CDMX',
-                    postalCode: '06600',
-                    country: 'MX',
-                },
-                idNumbers: [{ value: 'CURP123', type: 'CURP' }],
+describe('submitVerification', () => {
+    it('sends curp under additionalInfo and the MEX address', async () => {
+        const input: EtherfuseVerificationInput = {
+            firstName: 'CARLOS',
+            lastName: 'RAMIREZ LOPEZ',
+            dateOfBirth: '1990-01-01',
+            taxId: 'HEGL900101AB6',
+            country: 'MEX',
+            curp: 'HEGL900101MDFRNT00',
+            address: {
+                street: 'Av Reforma 100',
+                city: 'Ciudad de Mexico',
+                region: 'CDMX',
+                postalCode: '06600',
+                country: 'MEX',
             },
         };
-        let captured: unknown = null;
+        let body: Record<string, unknown> | undefined;
         server.use(
-            http.post(`${BASE_URL}/ramp/customer/cust-1/kyc`, async ({ request }) => {
-                captured = await request.json();
-                return HttpResponse.json({ status: 'ok' });
+            http.post(`${BASE_URL}/organization/${ORG_ID}/verification`, async ({ request }) => {
+                body = (await request.json()) as Record<string, unknown>;
+                return HttpResponse.json(verificationSubmit, { status: 202 });
             }),
         );
 
-        await client.submitKycIdentity('cust-1', identity);
-        expect(captured).toEqual(identity);
-    });
+        await expect(createClient().submitVerification(ORG_ID, input)).resolves.toBeUndefined();
 
-    it('POSTs documents to /ramp/customer/{id}/kyc/documents', async () => {
-        const client = createClient();
-        const document: EtherfuseKycDocumentRequest = {
-            pubkey: STELLAR_PUBKEY,
-            documentType: 'selfie',
-            images: [{ label: 'selfie', image: 'data:image/jpeg;base64,xxx' }],
-        };
-        let captured: unknown = null;
-        server.use(
-            http.post(`${BASE_URL}/ramp/customer/cust-1/kyc/documents`, async ({ request }) => {
-                captured = await request.json();
-                return HttpResponse.json({ status: 'ok' });
-            }),
-        );
-        await client.submitKycDocuments('cust-1', document);
-        expect(captured).toEqual(document);
+        expect(body).toEqual({
+            firstName: 'CARLOS',
+            lastName: 'RAMIREZ LOPEZ',
+            dateOfBirth: '1990-01-01',
+            taxId: 'HEGL900101AB6',
+            country: 'MEX',
+            additionalInfo: { curp: 'HEGL900101MDFRNT00' },
+            address: input.address,
+        });
+        expect(body).not.toHaveProperty('curp');
     });
 });
 
-// ---------------------------------------------------------------------------
-// Agreements
-// ---------------------------------------------------------------------------
-
-describe('agreements', () => {
-    function setup() {
-        const calls: string[] = [];
+describe('submitOccupation', () => {
+    it('POSTs the occupation questionnaire', async () => {
+        let body: unknown;
         server.use(
-            http.post(`${BASE_URL}/ramp/agreements/electronic-signature`, () => {
-                calls.push('electronic-signature');
-                return HttpResponse.json({
-                    success: true,
-                    acceptedAt: '2026-01-01T00:00:00Z',
-                    agreementType: 'electronic_signature',
-                });
-            }),
-            http.post(`${BASE_URL}/ramp/agreements/terms-and-conditions`, () => {
-                calls.push('terms-and-conditions');
-                return HttpResponse.json({
-                    success: true,
-                    acceptedAt: '2026-01-01T00:00:00Z',
-                    agreementType: 'terms_and_conditions',
-                });
-            }),
-            http.post(`${BASE_URL}/ramp/agreements/customer-agreement`, () => {
-                calls.push('customer-agreement');
-                return HttpResponse.json({
-                    success: true,
-                    acceptedAt: '2026-01-01T00:00:00Z',
-                    agreementType: 'customer_agreement',
-                });
+            http.post(
+                `${BASE_URL}/organization/${ORG_ID}/verification/questionnaire`,
+                async ({ request }) => {
+                    body = await request.json();
+                    return HttpResponse.json(
+                        { organizationId: ORG_ID, status: 'inProgress' },
+                        { status: 202 },
+                    );
+                },
+            ),
+        );
+
+        await createClient().submitOccupation(ORG_ID);
+
+        expect(body).toEqual({ type: 'occupation', jobTitle: 'Engineer', industry: '4430200' });
+    });
+});
+
+describe('getKyc', () => {
+    it('passes requirements=true and returns requirements', async () => {
+        let search = '';
+        server.use(
+            http.get(`${BASE_URL}/organization/${ORG_ID}/kyc`, ({ request }) => {
+                search = new URL(request.url).search;
+                return HttpResponse.json(kycInProgress);
             }),
         );
-        return calls;
+
+        const kyc = await createClient().getKyc(ORG_ID, { requirements: true });
+
+        expect(search).toBe('?requirements=true');
+        expect(kyc.status).toBe('inProgress');
+        expect(kyc.requirements).toHaveLength(4);
+        expect(kyc.requirements?.find((r) => r.type === 'selfie')).toEqual({
+            type: 'selfie',
+            status: 'pending',
+            requiresLaunch: true,
+        });
+    });
+
+    it('omits the query string by default', async () => {
+        let search = 'unset';
+        server.use(
+            http.get(`${BASE_URL}/organization/${ORG_ID}/kyc`, ({ request }) => {
+                search = new URL(request.url).search;
+                return HttpResponse.json(kycInProgress);
+            }),
+        );
+        await createClient().getKyc(ORG_ID);
+        expect(search).toBe('');
+    });
+});
+
+describe('simulateKycApproval', () => {
+    it("POSTs {result:'approved'} to /kyc/simulate", async () => {
+        let body: unknown;
+        server.use(
+            http.post(`${BASE_URL}/organization/${ORG_ID}/kyc/simulate`, async ({ request }) => {
+                body = await request.json();
+                return new HttpResponse(null, { status: 202 });
+            }),
+        );
+
+        await expect(createClient().simulateKycApproval(ORG_ID)).resolves.toBeUndefined();
+        expect(body).toEqual({ result: 'approved' });
+    });
+});
+
+describe('problem responses', () => {
+    it('become EtherfuseError with code from type', async () => {
+        server.use(
+            http.get(`${BASE_URL}/organization/${ORG_ID}/kyc`, () =>
+                HttpResponse.json(paymentAccount409, {
+                    status: 409,
+                    headers: { 'Content-Type': 'application/problem+json' },
+                }),
+            ),
+        );
+
+        const err = await createClient()
+            .getKyc(ORG_ID)
+            .catch((e: unknown) => e);
+
+        expect(err).toBeInstanceOf(EtherfuseError);
+        expect((err as EtherfuseError).code).toBe('payment-account-unavailable');
+        expect((err as EtherfuseError).statusCode).toBe(409);
+        expect((err as EtherfuseError).message).toBe('this account cannot be registered');
+    });
+});
+
+describe('payment accounts', () => {
+    const CLABE = '012180001234567897';
+
+    it('registerClabe sends kind bank, MX, MXN, accountDetails clabe', async () => {
+        let body: Record<string, unknown> | undefined;
+        server.use(
+            http.post(`${BASE_URL}/organization/${ORG_ID}/payment_account`, async ({ request }) => {
+                body = (await request.json()) as Record<string, unknown>;
+                return HttpResponse.json(paymentAccountBankPending, { status: 201 });
+            }),
+        );
+
+        const account = await createClient().registerClabe(ORG_ID, {
+            clabe: CLABE,
+            label: 'MX probe',
+        });
+
+        expect(body).toEqual({
+            kind: 'bank',
+            country: 'MX',
+            currency: 'MXN',
+            label: 'MX probe',
+            accountDetails: { kind: 'clabe', clabe: CLABE },
+        });
+        expect(account.id).toBe(paymentAccountBankPending.id);
+        expect(account.status).toBe('pending');
+    });
+
+    it('registerClabe returns the existing account when the same org re-registers its CLABE', async () => {
+        server.use(
+            http.post(`${BASE_URL}/organization/${ORG_ID}/payment_account`, () =>
+                HttpResponse.json(paymentAccountBankReady, { status: 200 }),
+            ),
+        );
+
+        const account = await createClient().registerClabe(ORG_ID, {
+            clabe: CLABE,
+            label: 'MX probe',
+        });
+
+        expect(account.id).toBe(paymentAccountBankReady.id);
+        expect(account.status).toBe('ready');
+    });
+
+    it('registerClabe surfaces 409 as EtherfuseError code payment-account-unavailable', async () => {
+        server.use(
+            http.post(`${BASE_URL}/organization/${ORG_ID}/payment_account`, () =>
+                HttpResponse.json(paymentAccount409, {
+                    status: 409,
+                    headers: { 'Content-Type': 'application/problem+json' },
+                }),
+            ),
+        );
+
+        const err = await createClient()
+            .registerClabe(ORG_ID, { clabe: CLABE, label: 'MX probe' })
+            .catch((e: unknown) => e);
+
+        expect(err).toBeInstanceOf(EtherfuseError);
+        expect((err as EtherfuseError).code).toBe('payment-account-unavailable');
+        expect((err as EtherfuseError).statusCode).toBe(409);
+    });
+
+    it('registerStellarWallet sends chain stellar', async () => {
+        let body: Record<string, unknown> | undefined;
+        server.use(
+            http.post(`${BASE_URL}/organization/${ORG_ID}/payment_account`, async ({ request }) => {
+                body = (await request.json()) as Record<string, unknown>;
+                return HttpResponse.json(paymentAccountWalletReady, { status: 201 });
+            }),
+        );
+
+        const account = await createClient().registerStellarWallet(ORG_ID, {
+            address: OTHER_PUBKEY,
+            label: 'MX probe wallet',
+        });
+
+        expect(body).toEqual({
+            kind: 'wallet',
+            label: 'MX probe wallet',
+            accountDetails: { kind: 'address', chain: 'stellar', address: OTHER_PUBKEY },
+        });
+        expect(account.kind).toBe('wallet');
+    });
+
+    it('getPaymentAccount GETs the singular path with the id', async () => {
+        let path = '';
+        server.use(
+            http.get(
+                `${BASE_URL}/organization/${ORG_ID}/payment_account/${paymentAccountBankReady.id}`,
+                ({ request }) => {
+                    path = new URL(request.url).pathname;
+                    return HttpResponse.json(paymentAccountBankReady);
+                },
+            ),
+        );
+
+        const account = await createClient().getPaymentAccount(ORG_ID, paymentAccountBankReady.id);
+
+        expect(path).toBe(`/organization/${ORG_ID}/payment_account/${paymentAccountBankReady.id}`);
+        expect(account.status).toBe('ready');
+    });
+
+    it('listPaymentAccounts unwraps items', async () => {
+        server.use(
+            http.get(`${BASE_URL}/organization/${ORG_ID}/payment_accounts`, () =>
+                HttpResponse.json(paymentAccountsList),
+            ),
+        );
+
+        const accounts = await createClient().listPaymentAccounts(ORG_ID);
+
+        expect(accounts).toHaveLength(2);
+        expect(accounts.map((a) => a.kind)).toEqual(['bank', 'wallet']);
+    });
+});
+
+describe('isRailReady', () => {
+    it('is false while pending and true once ready', () => {
+        const pending = paymentAccountBankPending as EtherfusePaymentAccount;
+        const ready = paymentAccountBankReady as EtherfusePaymentAccount;
+        const wallet = paymentAccountWalletReady as EtherfusePaymentAccount;
+
+        expect(isRailReady(pending, 'spei', 'source')).toBe(false);
+        expect(isRailReady(ready, 'spei', 'source')).toBe(true);
+        expect(isRailReady(wallet, 'stellar', 'destination')).toBe(true);
+        expect(isRailReady(wallet, 'spei', 'source')).toBe(false);
+    });
+});
+
+describe('debug logging', () => {
+    function stubOrg() {
+        server.use(
+            http.get(`${BASE_URL}/organization/${ORG_ID}/kyc`, () =>
+                HttpResponse.json(kycInProgress),
+            ),
+        );
     }
 
-    it('acceptAgreements calls all three endpoints in sequence', async () => {
-        const client = createClient();
-        const calls = setup();
-        const result = await client.acceptAgreements('https://onboard.test/abc');
-        expect(calls).toEqual([
-            'electronic-signature',
-            'terms-and-conditions',
-            'customer-agreement',
-        ]);
-        expect(result.agreementType).toBe('customer_agreement');
+    it('logs when debug is true and never includes the API key', async () => {
+        const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+        stubOrg();
+        await createClient(true).getKyc(ORG_ID);
+        expect(log).toHaveBeenCalled();
+        expect(JSON.stringify(log.mock.calls)).not.toContain(API_KEY);
     });
 
-    it('each accept* method targets its own endpoint', async () => {
-        const client = createClient();
-        const calls = setup();
-        await client.acceptElectronicSignature('u');
-        await client.acceptTermsAndConditions('u');
-        await client.acceptCustomerAgreement('u');
-        expect(calls).toEqual([
-            'electronic-signature',
-            'terms-and-conditions',
-            'customer-agreement',
-        ]);
+    it('is silent by default', async () => {
+        const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+        const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+        stubOrg();
+        await createClient().getKyc(ORG_ID);
+        expect(log).not.toHaveBeenCalled();
+        expect(err).not.toHaveBeenCalled();
     });
 });
 
-// ---------------------------------------------------------------------------
-// getAssets
-// ---------------------------------------------------------------------------
+describe('quotes, orders, and assets', () => {
+    const ORDER_URL = `${BASE_URL}/organization/${ORG_ID}/order`;
 
-describe('getAssets', () => {
-    it('queries /ramp/assets with the provided blockchain/currency/wallet', async () => {
-        const client = createClient();
+    it('createQuote sends stored account refs and asset ids', async () => {
+        let body: Record<string, unknown> | undefined;
         server.use(
-            http.get(`${BASE_URL}/ramp/assets`, ({ request }) => {
-                const url = new URL(request.url);
-                expect(url.searchParams.get('blockchain')).toBe('stellar');
-                expect(url.searchParams.get('currency')).toBe('brl');
-                expect(url.searchParams.get('wallet')).toBe(STELLAR_PUBKEY);
-                return HttpResponse.json({
-                    assets: [
-                        {
-                            symbol: 'TESOURO',
-                            identifier: 'TESOURO:GC3CW7ED',
-                            name: 'TESOURO',
-                            currency: 'BRL',
-                            balance: '0',
-                            image: null,
-                        },
-                    ],
-                });
+            http.post(`${BASE_URL}/organization/${ORG_ID}/quote`, async ({ request }) => {
+                body = (await request.json()) as Record<string, unknown>;
+                return HttpResponse.json(quoteOnramp, { status: 201 });
             }),
         );
-
-        const result = await client.getAssets({ currency: 'brl', wallet: STELLAR_PUBKEY });
-        expect(result.assets).toHaveLength(1);
-        expect(result.assets[0].symbol).toBe('TESOURO');
+        const quote = await createClient().createQuote(ORG_ID, {
+            sourceAccountId: 'src-id',
+            destinationAccountId: 'dst-id',
+            sourceAsset: 'MXN',
+            destinationAsset: quoteOnramp.destinationAsset,
+            sourceAmount: '100',
+        });
+        expect(body).toEqual({
+            source: { type: 'stored', id: 'src-id' },
+            destination: { type: 'stored', id: 'dst-id' },
+            sourceAsset: 'MXN',
+            destinationAsset: quoteOnramp.destinationAsset,
+            sourceAmount: '100',
+        });
+        expect(quote.quoteId).toBe(quoteOnramp.quoteId);
     });
-});
 
-// ---------------------------------------------------------------------------
-// simulateFiatReceived
-// ---------------------------------------------------------------------------
-
-describe('simulateFiatReceived', () => {
-    it('returns the HTTP status code from the Etherfuse response', async () => {
-        const client = createClient();
+    it('createOrder posts quoteId and returns fundingInstructions with a CLABE', async () => {
+        let body: Record<string, unknown> | undefined;
         server.use(
-            http.post(`${BASE_URL}/ramp/order/fiat_received`, async ({ request }) => {
-                const body = (await request.json()) as Record<string, unknown>;
-                expect(body.orderId).toBe('order-1');
+            http.post(ORDER_URL, async ({ request }) => {
+                body = (await request.json()) as Record<string, unknown>;
+                return HttpResponse.json(orderOnrampCreated, { status: 201 });
+            }),
+        );
+        const order = await createClient().createOrder(ORG_ID, quoteOnramp.quoteId);
+        expect(body).toEqual({ quoteId: quoteOnramp.quoteId });
+        expect(order.status).toBe('created');
+        expect(order.fundingInstructions?.rail).toBe('spei');
+        expect(order.fundingInstructions?.reference).toBe('1000581');
+    });
+
+    it('getOrder returns null on 404', async () => {
+        server.use(
+            http.get(`${ORDER_URL}/missing`, () =>
+                HttpResponse.json(
+                    { type: 'https://x/errors/not-found', status: 404 },
+                    { status: 404 },
+                ),
+            ),
+        );
+        expect(await createClient().getOrder(ORG_ID, 'missing')).toBeNull();
+    });
+
+    it('getOrder returns completed', async () => {
+        server.use(
+            http.get(`${ORDER_URL}/${orderOnrampCompleted.id}`, () =>
+                HttpResponse.json(orderOnrampCompleted),
+            ),
+        );
+        const order = await createClient().getOrder(ORG_ID, orderOnrampCompleted.id);
+        expect(order?.status).toBe('completed');
+        expect(order?.deliveryTransactionId).toBeTruthy();
+    });
+
+    it('off-ramp order has no destination on create', async () => {
+        server.use(
+            http.post(ORDER_URL, () => HttpResponse.json(orderOfframpCreated, { status: 201 })),
+        );
+        const order = await createClient().createOrder(ORG_ID, 'q');
+        expect(order.fundingInstructions?.rail).toBe('stellar');
+        expect(order.fundingInstructions?.destination).toBeUndefined();
+    });
+
+    it('off-ramp order exposes address and preparedTransaction once polled', async () => {
+        server.use(
+            http.get(`${ORDER_URL}/${orderOfframpCompleted.id}`, () =>
+                HttpResponse.json(orderOfframpCompleted),
+            ),
+        );
+        const order = await createClient().getOrder(ORG_ID, orderOfframpCompleted.id);
+        const dest = order?.fundingInstructions?.destination as {
+            address: string;
+            preparedTransaction: { transaction: string };
+        };
+        expect(dest.address).toMatch(/^G[A-Z2-7]{55}$/);
+        expect(dest.preparedTransaction.transaction).toBeTruthy();
+    });
+
+    it('refreshFundingInstructions posts to /order/{id}/funding_instructions/refresh', async () => {
+        let called = false;
+        server.use(
+            http.post(`${ORDER_URL}/o1/funding_instructions/refresh`, () => {
+                called = true;
+                return HttpResponse.json(orderOfframpCompleted);
+            }),
+        );
+        const order = await createClient().refreshFundingInstructions(ORG_ID, 'o1');
+        expect(called).toBe(true);
+        expect(order.id).toBe(orderOfframpCompleted.id);
+    });
+
+    it('createOrder with an expired quote throws EtherfuseError with the problem code', async () => {
+        server.use(
+            http.post(ORDER_URL, () => HttpResponse.json(orderExpiredQuote, { status: 400 })),
+        );
+        const err = await createClient()
+            .createOrder(ORG_ID, 'stale')
+            .catch((e: unknown) => e);
+        expect(err).toBeInstanceOf(EtherfuseError);
+        expect((err as EtherfuseError).code).toBe('quote-expired');
+        expect((err as EtherfuseError).statusCode).toBe(400);
+    });
+
+    it('simulateFiatReceived posts amount to /order/{id}/fiat_received', async () => {
+        let body: Record<string, unknown> | undefined;
+        server.use(
+            http.post(`${ORDER_URL}/o1/fiat_received`, async ({ request }) => {
+                body = (await request.json()) as Record<string, unknown>;
                 return new HttpResponse(null, { status: 200 });
             }),
         );
-        expect(await client.simulateFiatReceivedV1('order-1')).toBe(200);
+        await expect(
+            createClient().simulateFiatReceived(ORG_ID, 'o1', '100'),
+        ).resolves.toBeUndefined();
+        expect(body).toEqual({ amount: '100' });
     });
 
-    it('returns 404 when the order is not found (no throw)', async () => {
+    it('cetesAssetId resolves CODE:ISSUER from supported_assets and caches it', async () => {
+        let calls = 0;
+        let query = '';
+        server.use(
+            http.get(`${BASE_URL}/supported_assets`, ({ request }) => {
+                calls++;
+                query = new URL(request.url).search;
+                return HttpResponse.json(supportedAssets);
+            }),
+        );
         const client = createClient();
-        server.use(
-            http.post(
-                `${BASE_URL}/ramp/order/fiat_received`,
-                () => new HttpResponse('not found', { status: 404 }),
-            ),
-        );
-        expect(await client.simulateFiatReceivedV1('missing')).toBe(404);
-    });
-});
-
-// ---------------------------------------------------------------------------
-// Error handling
-// ---------------------------------------------------------------------------
-
-describe('request error handling', () => {
-    it('parses JSON error bodies into EtherfuseError', async () => {
-        const client = createClient();
-        server.use(
-            http.get(`${BASE_URL}/ramp/customer/err-json`, () =>
-                HttpResponse.json(
-                    { error: { code: 'CUSTOM_CODE', message: 'something bad' } },
-                    { status: 500 },
-                ),
-            ),
-        );
-        await expect(client.getCustomer('err-json')).rejects.toMatchObject({
-            name: 'EtherfuseError',
-            code: 'CUSTOM_CODE',
-            message: 'something bad',
-            statusCode: 500,
-        });
-    });
-
-    it('falls back to raw text + UNKNOWN_ERROR for non-JSON error bodies', async () => {
-        const client = createClient();
-        server.use(
-            http.get(
-                `${BASE_URL}/ramp/customer/err-text`,
-                () => new HttpResponse('boom', { status: 502 }),
-            ),
-        );
-        await expect(client.getCustomer('err-text')).rejects.toMatchObject({
-            name: 'EtherfuseError',
-            code: 'UNKNOWN_ERROR',
-            message: 'boom',
-            statusCode: 502,
-        });
-    });
-
-    it('falls back to UNKNOWN_ERROR when error.code is missing', async () => {
-        const client = createClient();
-        server.use(
-            http.get(`${BASE_URL}/ramp/customer/err-no-code`, () =>
-                HttpResponse.json({ error: { message: 'no code field' } }, { status: 400 }),
-            ),
-        );
-        await expect(client.getCustomer('err-no-code')).rejects.toMatchObject({
-            code: 'UNKNOWN_ERROR',
-            message: 'no code field',
-            statusCode: 400,
-        });
-    });
-
-    it('handles error response with null error field (optional-chaining fallback)', async () => {
-        const client = createClient();
-        server.use(
-            http.get(`${BASE_URL}/ramp/customer/err-null-error`, () =>
-                HttpResponse.json({ error: null }, { status: 500 }),
-            ),
-        );
-        await expect(client.getCustomer('err-null-error')).rejects.toMatchObject({
-            code: 'UNKNOWN_ERROR',
-            statusCode: 500,
-        });
-    });
-});
-
-// ---------------------------------------------------------------------------
-// debug logging
-// ---------------------------------------------------------------------------
-
-describe('debug logging', () => {
-    const customerResponse = {
-        customerId: 'cust-1',
-        publicKey: STELLAR_PUBKEY,
-        createdAt: '2026-01-01T00:00:00Z',
-        updatedAt: '2026-01-01T00:00:00Z',
-    };
-
-    it('is silent by default: request bodies and responses never hit the console', async () => {
-        const client = createClient();
-        server.use(
-            http.get(`${BASE_URL}/ramp/customer/cust-1`, () => HttpResponse.json(customerResponse)),
-        );
-        vi.mocked(console.log).mockClear();
-        await client.getCustomer('cust-1');
-        expect(console.log).not.toHaveBeenCalled();
-    });
-
-    it('is silent by default on API errors too', async () => {
-        const client = createClient();
-        server.use(
-            http.get(`${BASE_URL}/ramp/customer/err-1`, () =>
-                HttpResponse.json(
-                    { error: { code: 'NOT_FOUND', message: 'nope' } },
-                    { status: 400 },
-                ),
-            ),
-        );
-        vi.mocked(console.error).mockClear();
-        await expect(client.getCustomer('err-1')).rejects.toThrow();
-        expect(console.error).not.toHaveBeenCalled();
-    });
-
-    it('is silent by default in simulateFiatReceived', async () => {
-        const client = createClient();
-        server.use(http.post(`${BASE_URL}/ramp/order/fiat_received`, () => HttpResponse.json({})));
-        vi.mocked(console.log).mockClear();
-        await client.simulateFiatReceivedV1('order-1');
-        expect(console.log).not.toHaveBeenCalled();
-    });
-
-    it('logs requests and responses when debug is enabled', async () => {
-        const client = new EtherfuseClient({ apiKey: API_KEY, baseUrl: BASE_URL, debug: true });
-        server.use(
-            http.get(`${BASE_URL}/ramp/customer/cust-1`, () => HttpResponse.json(customerResponse)),
-        );
-        vi.mocked(console.log).mockClear();
-        await client.getCustomer('cust-1');
-        const logged = vi
-            .mocked(console.log)
-            .mock.calls.map((call) => call.join(' '))
-            .join('\n');
-        expect(logged).toContain(`[Etherfuse] GET ${BASE_URL}/ramp/customer/cust-1`);
-        expect(logged).toContain('cust-1');
-    });
-
-    it('never logs the API key, even with debug enabled', async () => {
-        const client = new EtherfuseClient({ apiKey: API_KEY, baseUrl: BASE_URL, debug: true });
-        server.use(
-            http.get(`${BASE_URL}/ramp/customer/cust-1`, () => HttpResponse.json(customerResponse)),
-        );
-        vi.mocked(console.log).mockClear();
-        await client.getCustomer('cust-1');
-        const logged = vi
-            .mocked(console.log)
-            .mock.calls.map((call) => call.join(' '))
-            .join('\n');
-        expect(logged).not.toContain(API_KEY);
+        const id = await client.cetesAssetId();
+        expect(id).toBe(supportedAssets.tokens.find((t) => t.symbol === 'CETES')!.asset);
+        expect(id).toMatch(/^CETES:G[A-Z2-7]{55}$/);
+        expect(query).toBe('?chain=stellar&currency=mxn');
+        await client.cetesAssetId();
+        expect(calls).toBe(1);
     });
 });
