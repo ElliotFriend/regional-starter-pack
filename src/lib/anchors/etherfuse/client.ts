@@ -2,7 +2,7 @@
  * Etherfuse API Client (v2)
  *
  * A standalone, framework-agnostic client for the Etherfuse fiat on/off ramp API.
- * Depends only on `@stellar/stellar-sdk` for Stellar public-key validation; copy
+ * Has no runtime dependencies; copy
  * `client.ts`, `types.ts`, `clabe.ts`, and `index.ts` together into any TypeScript project.
  *
  * **Server-side only**: authenticates with an API key that must never be

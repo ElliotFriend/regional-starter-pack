@@ -1,6 +1,6 @@
 # Etherfuse Client
 
-Self-contained TypeScript client for the [Etherfuse](https://etherfuse.com) v2 ramp API. Copy `client.ts`, `types.ts`, `clabe.ts`, and `index.ts` into any TypeScript project (`etherfuse.openapi-v2.json` is the vendored API spec, for reference). The only runtime dependency outside this directory is `@stellar/stellar-sdk`.
+Self-contained TypeScript client for the [Etherfuse](https://etherfuse.com) v2 ramp API. Copy `client.ts`, `types.ts`, `clabe.ts`, and `index.ts` into any TypeScript project (`etherfuse.openapi-v2.json` is the vendored API spec, for reference). The client has no runtime dependencies.
 
 Scope: **Mexico**, MXN ↔ CETES on Stellar via SPEI. Brazil (BRL, PIX, TESOURO) is a follow-up, see [Follow-ups](#follow-ups).
 
@@ -78,9 +78,8 @@ Methods throw `EtherfuseError`. The API returns RFC 9457 problems; `code` is the
 - Listing payment accounts uses the plural `/payment_accounts`; the singular path returns 405.
 - Re-registering the same CLABE in the same organization returns 200 with the existing account, not 409. A CLABE registered in another organization is a 409.
 - Quotes need no registered rail, only stored account refs; orders need the rails `ready`.
-- Sandbox orders are capped at 500 MXN each.
 
-Details and the raw probe: `docs/revet-2026-12/etherfuse.md`.
+Per Etherfuse's Mexico guide (not probed), sandbox orders are capped at 500 MXN each.
 
 ## Follow-ups
 

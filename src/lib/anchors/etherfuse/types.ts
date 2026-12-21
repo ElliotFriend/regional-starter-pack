@@ -17,8 +17,6 @@ export interface EtherfuseConfig {
     apiKey: string;
     /** Base URL of the Etherfuse API (e.g. `https://api.etherfuse.com` or `https://api.sand.etherfuse.com`). */
     baseUrl: string;
-    /** Default blockchain for operations. Defaults to `"stellar"`. */
-    defaultBlockchain?: string;
     /**
      * Log requests, responses, and recovery events to the console. Off by
      * default: request bodies include PII (email, KYC identity). The API key
@@ -68,26 +66,6 @@ export interface EtherfuseTokenInfo {
 
 /** Payment rail identifiers supported by Etherfuse. */
 export type EtherfuseRail = 'spei' | 'pix';
-
-/** Webhook event types sent by Etherfuse. */
-export type EtherfuseWebhookEventType =
-    | 'bank_account_updated'
-    | 'customer_updated'
-    | 'order_updated'
-    | 'quote_updated'
-    | 'swap_updated'
-    | 'kyc_updated';
-
-/** Incoming webhook payload sent by Etherfuse. */
-export interface EtherfuseWebhookPayload {
-    event: EtherfuseWebhookEventType;
-    data: {
-        id: string;
-        status: string;
-        [key: string]: unknown;
-    };
-    timestamp: string;
-}
 
 // ---------------------------------------------------------------------------
 // v2 API: organizations and KYC
