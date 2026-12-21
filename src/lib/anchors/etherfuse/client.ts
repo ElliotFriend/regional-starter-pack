@@ -61,6 +61,7 @@ import {
     type EtherfuseKyc,
     type EtherfuseVerificationInput,
     type EtherfuseProblem,
+    type EtherfusePaymentAccount,
 } from './types';
 
 /** Fixed UUIDv5 namespace for deriving organization IDs from Stellar public keys. */
@@ -792,6 +793,56 @@ export class EtherfuseClient {
         });
     }
 
+    /** Register a bank account by CLABE. Re-registering in the same org returns the existing account. */
+    async registerClabe(
+        organizationId: string,
+        args: { clabe: string; label: string },
+    ): Promise<EtherfusePaymentAccount> {
+        return this.requestV2<EtherfusePaymentAccount>(
+            'POST',
+            `/organization/${organizationId}/payment_account`,
+            {
+                kind: 'bank',
+                country: 'MX',
+                currency: 'MXN',
+                label: args.label,
+                accountDetails: { kind: 'clabe', clabe: args.clabe },
+            },
+        );
+    }
+
+    /** Register a Stellar wallet as a payment account. */
+    async registerStellarWallet(
+        organizationId: string,
+        args: { address: string; label: string },
+    ): Promise<EtherfusePaymentAccount> {
+        return this.requestV2<EtherfusePaymentAccount>(
+            'POST',
+            `/organization/${organizationId}/payment_account`,
+            {
+                kind: 'wallet',
+                label: args.label,
+                accountDetails: { kind: 'address', chain: 'stellar', address: args.address },
+            },
+        );
+    }
+
+    async getPaymentAccount(organizationId: string, id: string): Promise<EtherfusePaymentAccount> {
+        return this.requestV2<EtherfusePaymentAccount>(
+            'GET',
+            `/organization/${organizationId}/payment_account/${id}`,
+        );
+    }
+
+    /** List payment accounts (plural path; the singular path returns 405). */
+    async listPaymentAccounts(organizationId: string): Promise<EtherfusePaymentAccount[]> {
+        const page = await this.requestV2<{ items: EtherfusePaymentAccount[] }>(
+            'GET',
+            `/organization/${organizationId}/payment_accounts`,
+        );
+        return page.items;
+    }
+
     /**
      * Send an authenticated JSON request to the v2 API. Errors are RFC 9457
      * problems: `code` is the last path segment of `type`.
@@ -983,4 +1034,13 @@ function mapOffRampOrder(response: EtherfuseOrderResponse): EtherfuseOffRampOrde
         createdAt: response.createdAt,
         updatedAt: response.updatedAt,
     };
+}
+
+/** True when the account's rail is ready in the given direction. */
+export function isRailReady(
+    account: EtherfusePaymentAccount,
+    rail: 'spei' | 'stellar',
+    direction: 'source' | 'destination',
+): boolean {
+    return account.rails[rail]?.[direction]?.status === 'ready';
 }

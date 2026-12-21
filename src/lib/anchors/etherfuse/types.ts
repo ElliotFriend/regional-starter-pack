@@ -827,6 +827,33 @@ export interface EtherfuseVerificationInput {
     };
 }
 
+export type EtherfuseRailStatus = 'pending' | 'ready' | (string & {});
+
+/** One direction (source or destination) of a payment account rail. */
+export interface EtherfuseRailDirection {
+    status: EtherfuseRailStatus;
+    isUnderMaintenance: boolean;
+    maxAmount?: string;
+}
+
+/** v2 payment account: a registered bank (CLABE) or Stellar wallet. */
+export interface EtherfusePaymentAccount {
+    id: string;
+    kind: 'bank' | 'wallet';
+    status: EtherfuseRailStatus;
+    label: string;
+    rails: Record<
+        string,
+        {
+            currency?: string;
+            source?: EtherfuseRailDirection;
+            destination?: EtherfuseRailDirection;
+        }
+    >;
+    details: { kind: 'bank'; identifierLastFour: string } | { kind: 'wallet'; address: string };
+    createdAt: string;
+}
+
 /** RFC 9457 problem body returned by the v2 API on errors. */
 export interface EtherfuseProblem {
     type?: string;
