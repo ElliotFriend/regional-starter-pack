@@ -21,6 +21,10 @@ describe('getAnchor', () => {
         expect(anchor!.name).toBe('Etherfuse');
     });
 
+    it('etherfuse brazil is coming soon until the v2 Brazil branch', () => {
+        expect(ANCHORS.etherfuse.regions.brazil.comingSoon).toBe(true);
+    });
+
     it('Etherfuse has mexico region with on and off ramp', () => {
         const anchor = getAnchor('etherfuse');
         expect(anchor).toBeDefined();
@@ -39,7 +43,6 @@ describe('getAnchor', () => {
         expect(anchor!.regions.brazil.offRamp).toBe(true);
         expect(anchor!.regions.brazil.paymentRails).toContain('pix');
         expect(anchor!.regions.brazil.tokens).toContain('TESOURO');
-        expect(anchor!.regions.brazil.comingSoon).toBeFalsy();
     });
 
     it('returns Koywe profile with Argentina region (ARS/USDC via WIREAR + QRI)', () => {
