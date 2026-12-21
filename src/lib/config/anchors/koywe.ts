@@ -24,7 +24,7 @@ export const koywe: AnchorProfile = {
         'accurate-docs': { status: 'met', note: 'Authoritative OpenAPI spec' },
         'high-fidelity-sandbox': {
             status: 'met',
-            note: 'On-ramp settles canonical USDC on Stellar testnet, verified end-to-end',
+            note: 'On-ramp settled canonical USDC on Stellar testnet end to end (July 2026); failing with this client in December 2026, under investigation',
         },
         'agent-buildable': {
             status: 'partial',
@@ -43,12 +43,12 @@ export const koywe: AnchorProfile = {
         {
             kind: 'blocker',
             title: 'Stellar off-ramp orders fail',
-            text: 'POST /rest/orders for USDC on Stellar returns 500 ("Technical issues with wallet service") for MXN and COP payouts, while the same order on Polygon succeeds (seen December 2026).',
+            text: 'Fails with this client (December 2026), under investigation: USDC on Stellar off-ramp orders return 500 ("Technical issues with wallet service") for MXN and COP, while a Polygon order succeeds.',
         },
         {
             kind: 'blocker',
             title: 'No on-ramp settles in sandbox',
-            text: 'Khipu order creation returns 500 ("Error posting to Khipu API") and QRI returns 400; WIREAR orders are created but stay WAITING without a support-simulated wire (seen December 2026).',
+            text: 'Fails with this client (December 2026), under investigation: Khipu order creation returns 500 ("Error posting to Khipu API") and QRI returns 400; WIREAR orders stay WAITING without a support-simulated wire.',
         },
         {
             kind: 'blocker',

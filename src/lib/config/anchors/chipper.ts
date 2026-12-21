@@ -60,8 +60,8 @@ export const chipper: AnchorProfile = {
         },
         {
             kind: 'blocker',
-            title: 'Bank deposit simulation is down',
-            text: 'A bank on-ramp pays into a per-order virtual account, but the sandbox’s deposit simulation endpoint returns 404 (seen December 2026), so bank on-ramps can’t complete in sandbox.',
+            title: 'Bank deposit simulation fails',
+            text: 'Fails with this client (December 2026), under investigation: the deposit simulation endpoint returns 404, so a bank on-ramp’s per-order virtual account can’t be funded in sandbox.',
         },
         {
             kind: 'note',

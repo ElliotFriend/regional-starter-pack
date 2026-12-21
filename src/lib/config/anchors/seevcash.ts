@@ -37,7 +37,7 @@ export const seevcash: AnchorProfile = {
         },
         'high-fidelity-sandbox': {
             status: 'met',
-            note: 'SEP-6 deposit and withdraw settle real testnet USDC; mobile money leg simulated',
+            note: 'SEP-6 deposit and withdraw settled real testnet USDC (mobile money leg simulated); failing with this client in December 2026, under investigation',
         },
         'agent-buildable': {
             status: 'partial',
@@ -51,13 +51,13 @@ export const seevcash: AnchorProfile = {
     knownIssues: [
         {
             kind: 'blocker',
-            title: 'SEP-10 rejects every account',
-            text: 'Since December 2026 the anchor’s stellar.toml declares mainnet and SEP-10 rejects every account with account_not_registered, so no flow can authenticate. The issues below predate this.',
+            title: 'SEP-10 rejects our test accounts',
+            text: 'Fails with this client (December 2026), under investigation: the stellar.toml declares mainnet and SEP-10 returns account_not_registered for fresh testnet accounts. The issues below predate this.',
         },
         {
             kind: 'blocker',
             title: 'SEP endpoints send no CORS headers',
-            text: 'Only stellar.toml sends CORS headers, so a browser can’t call the SEP-6, SEP-10, SEP-12, SEP-24, or SEP-38 endpoints directly.',
+            text: 'Under investigation (December 2026): only stellar.toml returned CORS headers, which would stop a browser calling the SEP endpoints directly.',
         },
         {
             kind: 'workaround',

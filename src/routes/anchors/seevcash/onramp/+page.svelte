@@ -23,8 +23,9 @@
     } from '#lib/anchors/sep/types.ts';
     import type { StellarNetwork } from '#lib/wallet/types.ts';
 
-    // No proxy routes: SeevCash holds no secrets and serves CORS on every SEP
-    // endpoint, so the page talks to the anchor directly. The SEP-10 token
+    // No proxy routes: SeevCash holds no secrets and served CORS on every SEP
+    // endpoint when integrated (CORS missing in December 2026, under
+    // investigation), so the page talks to the anchor directly. The SEP-10 token
     // never leaves the browser.
     const anchor = new SeevcashRampClient({ usdcIssuer: PUBLIC_USDC_ISSUER, debug: dev });
 
