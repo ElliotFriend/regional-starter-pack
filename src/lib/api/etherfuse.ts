@@ -1,26 +1,17 @@
 /**
  * Client-side wrapper for the Etherfuse API routes at `/api/anchor/etherfuse/*`.
  *
- * Mirrors the {@link EtherfuseClient} surface (server-side) so Svelte components
- * can call native Etherfuse operations without importing server code. Pass
- * `fetch` from SvelteKit's load/component context for SSR support.
+ * Lets Svelte components call Etherfuse v2 operations without importing server
+ * code. Pass `fetch` from SvelteKit's load/component context for SSR support.
  */
 
 import type {
-    EtherfuseCustomer,
+    EtherfuseOrganization,
+    EtherfuseKyc,
+    EtherfuseVerificationInput,
+    EtherfusePaymentAccount,
     EtherfuseQuote,
-    EtherfuseOnRampOrder,
-    EtherfuseOffRampOrder,
-    EtherfuseSavedBankAccount,
-    EtherfuseKycStatus,
-    EtherfuseAssetsResponse,
-    CreateCustomerArgs,
-    GetQuoteArgs,
-    CreateOnRampOrderArgs,
-    CreateOffRampOrderArgs,
-    GetKycUrlArgs,
-    GetKycStatusArgs,
-    GetAssetsArgs,
+    EtherfuseOrder,
 } from '#lib/anchors/etherfuse/index.ts';
 import { createApiRequester, type Fetch } from './http';
 
@@ -39,160 +30,140 @@ const { apiRequest, postJson } = createApiRequester(
     (statusCode, message) => new EtherfuseApiError(statusCode, message),
 );
 
+const BASE = '/api/anchor/etherfuse';
+
 // ---------------------------------------------------------------------------
-// Customer
+// Organizations and KYC
 // ---------------------------------------------------------------------------
 
-export async function createCustomer(
+/** Create the organization for a Stellar public key, or fetch it if it exists. */
+export async function ensureOrganization(
     fetch: Fetch,
-    args: CreateCustomerArgs,
-): Promise<EtherfuseCustomer> {
-    return postJson<EtherfuseCustomer>(fetch, '/api/anchor/etherfuse/customers', args);
+    args: { stellarPublicKey: string; email: string; displayName: string },
+): Promise<EtherfuseOrganization> {
+    return postJson<EtherfuseOrganization>(fetch, `${BASE}/organizations`, args);
 }
 
-export async function getCustomer(
+/** KYC status with per-step requirements. */
+export async function getKyc(fetch: Fetch, organizationId: string): Promise<EtherfuseKyc> {
+    return apiRequest<EtherfuseKyc>(
+        fetch,
+        `${BASE}/kyc?organizationId=${encodeURIComponent(organizationId)}`,
+    );
+}
+
+/** Submit identity data plus the occupation questionnaire. */
+export async function submitSandboxKyc(
     fetch: Fetch,
-    customerId: string,
-): Promise<EtherfuseCustomer | null> {
-    try {
-        return await apiRequest<EtherfuseCustomer>(
-            fetch,
-            `/api/anchor/etherfuse/customers?customerId=${encodeURIComponent(customerId)}`,
-        );
-    } catch (err) {
-        if (err instanceof EtherfuseApiError && err.statusCode === 404) return null;
-        throw err;
-    }
+    organizationId: string,
+    verification: EtherfuseVerificationInput,
+): Promise<void> {
+    await postJson(fetch, `${BASE}/kyc`, { organizationId, verification });
+}
+
+/** Approve KYC in the sandbox. */
+export async function approveSandboxKyc(fetch: Fetch, organizationId: string): Promise<void> {
+    await postJson(fetch, `${BASE}/sandbox`, { action: 'approve-kyc', organizationId });
 }
 
 // ---------------------------------------------------------------------------
-// Quote
+// Payment accounts
 // ---------------------------------------------------------------------------
 
-export async function getQuote(fetch: Fetch, args: GetQuoteArgs): Promise<EtherfuseQuote> {
-    return postJson<EtherfuseQuote>(fetch, '/api/anchor/etherfuse/quotes', args);
-}
-
-// ---------------------------------------------------------------------------
-// On-ramp
-// ---------------------------------------------------------------------------
-
-export async function createOnRampOrder(
+export async function listPaymentAccounts(
     fetch: Fetch,
-    args: CreateOnRampOrderArgs,
-): Promise<EtherfuseOnRampOrder> {
-    return postJson<EtherfuseOnRampOrder>(fetch, '/api/anchor/etherfuse/onramp', args);
+    organizationId: string,
+): Promise<EtherfusePaymentAccount[]> {
+    return apiRequest<EtherfusePaymentAccount[]>(
+        fetch,
+        `${BASE}/payment-accounts?organizationId=${encodeURIComponent(organizationId)}`,
+    );
 }
 
-export async function getOnRampOrder(
+export async function registerClabe(
     fetch: Fetch,
-    orderId: string,
-): Promise<EtherfuseOnRampOrder | null> {
-    try {
-        return await apiRequest<EtherfuseOnRampOrder>(
-            fetch,
-            `/api/anchor/etherfuse/onramp?orderId=${encodeURIComponent(orderId)}`,
-        );
-    } catch (err) {
-        if (err instanceof EtherfuseApiError && err.statusCode === 404) return null;
-        throw err;
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Off-ramp
-// ---------------------------------------------------------------------------
-
-export async function createOffRampOrder(
-    fetch: Fetch,
-    args: CreateOffRampOrderArgs,
-): Promise<EtherfuseOffRampOrder> {
-    return postJson<EtherfuseOffRampOrder>(fetch, '/api/anchor/etherfuse/offramp', args);
-}
-
-export async function getOffRampOrder(
-    fetch: Fetch,
-    orderId: string,
-): Promise<EtherfuseOffRampOrder | null> {
-    try {
-        return await apiRequest<EtherfuseOffRampOrder>(
-            fetch,
-            `/api/anchor/etherfuse/offramp?orderId=${encodeURIComponent(orderId)}`,
-        );
-    } catch (err) {
-        if (err instanceof EtherfuseApiError && err.statusCode === 404) return null;
-        throw err;
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Bank accounts
-// ---------------------------------------------------------------------------
-
-export async function listBankAccounts(
-    fetch: Fetch,
-    customerId: string,
-): Promise<EtherfuseSavedBankAccount[]> {
-    try {
-        return await apiRequest<EtherfuseSavedBankAccount[]>(
-            fetch,
-            `/api/anchor/etherfuse/bank-accounts?customerId=${encodeURIComponent(customerId)}`,
-        );
-    } catch (err) {
-        if (err instanceof EtherfuseApiError && err.statusCode === 404) return [];
-        throw err;
-    }
-}
-
-// ---------------------------------------------------------------------------
-// KYC
-// ---------------------------------------------------------------------------
-
-export async function getKycUrl(fetch: Fetch, args: GetKycUrlArgs): Promise<string> {
-    const data = await postJson<{ url: string }>(fetch, '/api/anchor/etherfuse/kyc', args);
-    return data.url;
-}
-
-export async function getKycStatus(
-    fetch: Fetch,
-    args: GetKycStatusArgs,
-): Promise<EtherfuseKycStatus> {
-    const params = new URLSearchParams({
-        customerId: args.customerId,
-        publicKey: args.publicKey,
+    organizationId: string,
+    clabe: string,
+): Promise<EtherfusePaymentAccount> {
+    return postJson<EtherfusePaymentAccount>(fetch, `${BASE}/payment-accounts`, {
+        organizationId,
+        kind: 'clabe',
+        clabe,
     });
-    const data = await apiRequest<{ status: EtherfuseKycStatus }>(
-        fetch,
-        `/api/anchor/etherfuse/kyc?${params.toString()}`,
-    );
-    return data.status;
 }
 
-// ---------------------------------------------------------------------------
-// Assets
-// ---------------------------------------------------------------------------
-
-export async function getAssets(
+export async function registerStellarWallet(
     fetch: Fetch,
-    args: GetAssetsArgs,
-): Promise<EtherfuseAssetsResponse> {
-    const params = new URLSearchParams({ currency: args.currency, wallet: args.wallet });
-    if (args.blockchain) params.set('blockchain', args.blockchain);
-    return apiRequest<EtherfuseAssetsResponse>(
-        fetch,
-        `/api/anchor/etherfuse/assets?${params.toString()}`,
-    );
+    organizationId: string,
+    address: string,
+): Promise<EtherfusePaymentAccount> {
+    return postJson<EtherfusePaymentAccount>(fetch, `${BASE}/payment-accounts`, {
+        organizationId,
+        kind: 'wallet',
+        address,
+    });
 }
 
 // ---------------------------------------------------------------------------
-// Sandbox
+// Quotes and orders
 // ---------------------------------------------------------------------------
 
-export async function simulateFiatReceived(fetch: Fetch, orderId: string): Promise<number> {
-    const result = await postJson<{ success: boolean; statusCode: number }>(
+export async function createQuote(
+    fetch: Fetch,
+    args: {
+        organizationId: string;
+        sourceAccountId: string;
+        destinationAccountId: string;
+        direction: 'onramp' | 'offramp';
+        sourceAmount: string;
+    },
+): Promise<EtherfuseQuote> {
+    return postJson<EtherfuseQuote>(fetch, `${BASE}/quotes`, args);
+}
+
+export async function createOrder(
+    fetch: Fetch,
+    organizationId: string,
+    quoteId: string,
+): Promise<EtherfuseOrder> {
+    return postJson<EtherfuseOrder>(fetch, `${BASE}/orders`, { organizationId, quoteId });
+}
+
+export async function getOrder(
+    fetch: Fetch,
+    organizationId: string,
+    orderId: string,
+): Promise<EtherfuseOrder> {
+    return apiRequest<EtherfuseOrder>(
         fetch,
-        '/api/anchor/etherfuse/sandbox',
-        { action: 'simulateFiatReceived', orderId },
+        `${BASE}/orders?organizationId=${encodeURIComponent(organizationId)}&orderId=${encodeURIComponent(orderId)}`,
     );
-    return result.statusCode;
+}
+
+/** Refresh funding instructions once `preparedTransaction.refreshAfter` has passed. */
+export async function refreshFundingInstructions(
+    fetch: Fetch,
+    organizationId: string,
+    orderId: string,
+): Promise<EtherfuseOrder> {
+    return postJson<EtherfuseOrder>(fetch, `${BASE}/orders`, {
+        action: 'refresh-funding',
+        organizationId,
+        orderId,
+    });
+}
+
+/** Simulate an incoming fiat deposit for an on-ramp order. Sandbox only. */
+export async function simulateFiatReceived(
+    fetch: Fetch,
+    organizationId: string,
+    orderId: string,
+    amount: string,
+): Promise<void> {
+    await postJson(fetch, `${BASE}/sandbox`, {
+        action: 'fiat-received',
+        organizationId,
+        orderId,
+        amount,
+    });
 }
