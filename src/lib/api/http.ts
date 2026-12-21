@@ -36,7 +36,7 @@ export interface ApiRequester {
  * ```
  */
 export function createApiRequester(
-    makeError: (statusCode: number, message: string) => Error,
+    makeError: (statusCode: number, message: string, code?: string) => Error,
 ): ApiRequester {
     async function apiRequest<T>(fetch: Fetch, url: string, init?: RequestInit): Promise<T> {
         const response = await fetch(url, init);
@@ -45,6 +45,7 @@ export function createApiRequester(
             throw makeError(
                 response.status,
                 data.message || data.error || `Request failed: ${response.status}`,
+                typeof data.code === 'string' ? data.code : undefined,
             );
         }
         return response.json();

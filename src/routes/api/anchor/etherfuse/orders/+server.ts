@@ -37,7 +37,7 @@ export const POST: RequestHandler = async ({ request }) => {
         return Response.json(order, { status: 201 });
     } catch (err) {
         if (err instanceof EtherfuseError) {
-            throw error(err.statusCode, err.message);
+            throw error(err.statusCode, { message: err.message, code: err.code });
         }
         throw err;
     }
@@ -55,7 +55,7 @@ export const GET: RequestHandler = async ({ url }) => {
         return Response.json(order);
     } catch (err) {
         if (err instanceof EtherfuseError) {
-            throw error(err.statusCode, err.message);
+            throw error(err.statusCode, { message: err.message, code: err.code });
         }
         throw err;
     }

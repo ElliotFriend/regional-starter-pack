@@ -4,7 +4,7 @@
  * GET: read KYC status with per-step requirements.
  *   query: ?organizationId=...
  *
- * POST: submit identity data and the occupation questionnaire.
+ * POST: submit identity data (skipped if already on file) and the occupation questionnaire.
  *   body: { organizationId, verification }
  */
 
@@ -23,7 +23,7 @@ export const GET: RequestHandler = async ({ url }) => {
         return Response.json(kyc);
     } catch (err) {
         if (err instanceof EtherfuseError) {
-            throw error(err.statusCode, err.message);
+            throw error(err.statusCode, { message: err.message, code: err.code });
         }
         throw err;
     }
@@ -36,7 +36,15 @@ export const POST: RequestHandler = async ({ request }) => {
             throw error(400, 'organizationId and verification are required');
         }
         const etherfuse = getEtherfuse();
-        await etherfuse.submitVerification(body.organizationId, body.verification);
+        // A returning user may already have personal data on file; resubmitting
+        // it is rejected, so only submit what is still missing.
+        const kyc = await etherfuse.getKyc(body.organizationId, { requirements: true });
+        const personalDataDone = kyc.requirements?.some(
+            (r) => r.type === 'personalData' && r.status === 'satisfied',
+        );
+        if (!personalDataDone) {
+            await etherfuse.submitVerification(body.organizationId, body.verification);
+        }
         // The questionnaire is rejected with 409 until the verification is
         // processed, which happens asynchronously. Retry briefly.
         for (let attempt = 0; ; attempt++) {
@@ -52,7 +60,7 @@ export const POST: RequestHandler = async ({ request }) => {
         return Response.json({ success: true });
     } catch (err) {
         if (err instanceof EtherfuseError) {
-            throw error(err.statusCode, err.message);
+            throw error(err.statusCode, { message: err.message, code: err.code });
         }
         throw err;
     }

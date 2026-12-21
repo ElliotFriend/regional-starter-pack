@@ -117,7 +117,8 @@ export const etherfuse: AnchorProfile = {
             },
             {
                 title: 'Fund Order',
-                description: 'Sign and submit the token burn transaction from the user’s wallet.',
+                description:
+                    'Sign and submit the prepared CETES payment to Etherfuse’s address from the user’s wallet.',
             },
             {
                 title: 'Receive Fiat',

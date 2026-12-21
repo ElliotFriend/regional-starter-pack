@@ -593,4 +593,14 @@ describe('quotes, orders, and assets', () => {
         await client.cetesAssetId();
         expect(calls).toBe(1);
     });
+
+    it('cetesAssetId throws a 502 EtherfuseError when CETES is not listed', async () => {
+        server.use(
+            http.get(`${BASE_URL}/supported_assets`, () => HttpResponse.json({ tokens: [] })),
+        );
+        await expect(createClient().cetesAssetId()).rejects.toMatchObject({
+            name: 'EtherfuseError',
+            statusCode: 502,
+        });
+    });
 });

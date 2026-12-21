@@ -298,7 +298,7 @@ export class EtherfuseClient {
         );
         const cetes = res.tokens.find((t) => t.symbol === 'CETES');
         if (!cetes) {
-            throw new EtherfuseError('CETES not listed in supported assets', 'UNKNOWN_ERROR', 0);
+            throw new EtherfuseError('CETES not listed in supported assets', 'UNKNOWN_ERROR', 502);
         }
         this.cetesAsset = cetes.asset;
         return cetes.asset;

@@ -42,7 +42,7 @@ export const POST: RequestHandler = async ({ request }) => {
         return Response.json(quote, { status: 201 });
     } catch (err) {
         if (err instanceof EtherfuseError) {
-            throw error(err.statusCode, err.message);
+            throw error(err.statusCode, { message: err.message, code: err.code });
         }
         throw err;
     }

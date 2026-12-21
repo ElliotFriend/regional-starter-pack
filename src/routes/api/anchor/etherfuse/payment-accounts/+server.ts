@@ -23,7 +23,7 @@ export const GET: RequestHandler = async ({ url }) => {
         return Response.json(accounts);
     } catch (err) {
         if (err instanceof EtherfuseError) {
-            throw error(err.statusCode, err.message);
+            throw error(err.statusCode, { message: err.message, code: err.code });
         }
         throw err;
     }
@@ -55,7 +55,7 @@ export const POST: RequestHandler = async ({ request }) => {
         throw error(400, `Unknown kind: ${body.kind}`);
     } catch (err) {
         if (err instanceof EtherfuseError) {
-            throw error(err.statusCode, err.message);
+            throw error(err.statusCode, { message: err.message, code: err.code });
         }
         throw err;
     }

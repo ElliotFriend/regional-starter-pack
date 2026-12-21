@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { onMount } from 'svelte';
+    import { onMount, untrack } from 'svelte';
     import { page } from '$app/state';
     import { resolve } from '$app/paths';
     import { PUBLIC_STELLAR_NETWORK } from '$app/env/public';
@@ -54,6 +54,10 @@
     let organization = $state<EtherfuseOrganization | null>(null);
     let kycStatus = $state<EtherfuseKycStatus | null>(null);
     let accounts = $state<EtherfusePaymentAccount[]>([]);
+    // True when personal data or the occupation answer is still missing (partial KYC).
+    let kycNeedsForm = $state(false);
+    // Wallet the organization was created for; plain variable, never read reactively.
+    let organizationWallet: string | null = null;
     let clabe = $state('');
 
     let firstName = $state('');
@@ -158,16 +162,28 @@
         isWorking = true;
         error = null;
         try {
-            organization = await ef.ensureOrganization(fetch, {
+            const org = await ef.ensureOrganization(fetch, {
                 stellarPublicKey: walletStore.publicKey,
                 email,
                 displayName: email.split('@')[0] || 'Etherfuse user',
             });
-            const kyc = await ef.getKyc(fetch, organization.id);
+            organization = org;
+            organizationWallet = walletStore.publicKey;
+            const kyc = await ef.getKyc(fetch, org.id);
             kycStatus = kyc.status;
+            // A returning wallet may have only part of the KYC on file. Show the
+            // form until personal data and occupation are both satisfied; poll
+            // only once they are and approval is pending.
+            const satisfied = (type: string) =>
+                kyc.requirements?.some((r) => r.type === type && r.status === 'satisfied') ?? false;
+            kycNeedsForm = !satisfied('personalData') || !satisfied('occupation');
             if (kyc.status === 'approved') {
+                kycNeedsForm = false;
                 await enterBankStep();
-            } else if (kyc.status === 'submitted' || kyc.status === 'inProgress') {
+            } else if (
+                !kycNeedsForm &&
+                (kyc.status === 'submitted' || kyc.status === 'inProgress')
+            ) {
                 kycPoller.start();
             }
         } catch (err) {
@@ -206,6 +222,7 @@
             });
             await ef.approveSandboxKyc(fetch, organization.id);
             kycStatus = 'submitted';
+            kycNeedsForm = false;
             kycPoller.start();
         } catch (err) {
             error = err instanceof Error ? err.message : 'Failed to submit KYC';
@@ -309,6 +326,9 @@
             }
         } catch (err) {
             error = err instanceof Error ? err.message : 'Failed to register accounts';
+            if (err instanceof EtherfuseApiError && err.code === 'payment-account-unavailable') {
+                error += ' Generate a new test CLABE and retry.';
+            }
         } finally {
             isWorking = false;
         }
@@ -373,7 +393,10 @@
             step = 'payment';
             orderPoller.start();
         } catch (err) {
-            if (err instanceof Error && /expire/i.test(err.message)) {
+            if (
+                (err instanceof EtherfuseApiError && err.code === 'quote-expired') ||
+                (err instanceof Error && /expire/i.test(err.message))
+            ) {
                 error = 'Quote expired, refresh to continue';
             } else {
                 error = err instanceof Error ? err.message : 'Failed to create order';
@@ -411,6 +434,10 @@
         }
     }
 
+    function keepChecking() {
+        orderPoller.start();
+    }
+
     // ------------------------------------------------------------------
     // Sandbox
     // ------------------------------------------------------------------
@@ -443,9 +470,35 @@
         step = 'amount';
     }
 
+    function resetForWalletChange() {
+        kycPoller.stop();
+        railPoller.stop();
+        orderPoller.stop();
+        organization = null;
+        organizationWallet = null;
+        accounts = [];
+        kycStatus = null;
+        kycNeedsForm = false;
+        amount = '';
+        quote = null;
+        order = null;
+        fiatSimulated = false;
+        error = null;
+        step = 'onboarding';
+    }
+
     function clearError() {
         error = null;
     }
+
+    // Start over when the wallet changes (or disconnects) after the organization
+    // was set. Only local state is reset; nothing here prompts the wallet.
+    $effect(() => {
+        const publicKey = walletStore.publicKey;
+        untrack(() => {
+            if (organization && publicKey !== organizationWallet) resetForWalletChange();
+        });
+    });
 
     onMount(() => {
         return () => {
@@ -521,7 +574,7 @@
                         <div class="mt-4 rounded-md bg-gray-50 p-3 text-xs text-gray-600">
                             Status: <span class="font-mono">{kycStatus}</span>
                         </div>
-                    {:else if kycPending}
+                    {:else if kycPending && !kycNeedsForm}
                         <p class="mt-1 text-sm text-gray-500">
                             Verification hasn't been approved yet. Retry to re-run the sandbox
                             approval and keep waiting.
@@ -944,9 +997,15 @@
                         <div class="rounded-md bg-amber-50 p-4 text-sm text-amber-800">
                             <p class="font-medium">Still processing</p>
                             <p class="mt-1">
-                                We haven't received confirmation yet. You can close this page and
-                                check back later.
+                                We haven't received confirmation yet. Keep checking here, or close
+                                this page and use the order ID below to look it up later.
                             </p>
+                            <button
+                                onclick={keepChecking}
+                                class="mt-2 text-indigo-600 hover:underline"
+                            >
+                                Keep checking
+                            </button>
                             <div class="mt-3">
                                 <span class="text-xs text-amber-600">Order ID</span>
                                 <p class="mt-0.5"><CopyableField value={order.id} mono /></p>
@@ -969,7 +1028,7 @@
                           label: 'Amount',
                           value: `${quote.destinationAmount} ${tokenSymbol}`,
                       },
-                      { label: 'Fee', value: `${quote.feeAmount} ${fiatCurrency}` },
+                      { label: 'Fee', value: quote.feeAmount },
                   ]
                 : []}
             {@const completionLinks = order.deliveryTransactionId

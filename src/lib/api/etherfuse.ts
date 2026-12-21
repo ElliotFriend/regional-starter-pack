@@ -20,6 +20,8 @@ export class EtherfuseApiError extends Error {
     constructor(
         public statusCode: number,
         message: string,
+        /** Etherfuse problem code (e.g. `quote-expired`), when the proxy passes it through. */
+        public code?: string,
     ) {
         super(message);
         this.name = 'EtherfuseApiError';
@@ -27,7 +29,7 @@ export class EtherfuseApiError extends Error {
 }
 
 const { apiRequest, postJson } = createApiRequester(
-    (statusCode, message) => new EtherfuseApiError(statusCode, message),
+    (statusCode, message, code) => new EtherfuseApiError(statusCode, message, code),
 );
 
 const BASE = '/api/anchor/etherfuse';

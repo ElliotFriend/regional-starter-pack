@@ -206,6 +206,8 @@ export interface EtherfuseOrder {
     id: string;
     organizationId: string;
     status: EtherfuseOrderStatus;
+    /** Note attached to the order; for off-ramps, the memo to put on the CETES payment. */
+    memo?: string | null;
     fees: EtherfuseFee[];
     fundingInstructions: {
         rail: string;
