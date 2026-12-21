@@ -26,6 +26,8 @@ export interface EtherfuseConfig {
      * is never logged either way.
      */
     debug?: boolean;
+    /** Custom fetch implementation (tests, proxies). Defaults to global `fetch`. */
+    fetchFn?: typeof fetch;
 }
 
 /**

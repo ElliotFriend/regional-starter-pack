@@ -107,9 +107,11 @@ export class EtherfuseClient {
 
     private readonly config: EtherfuseConfig;
     private readonly blockchain: string;
+    private readonly fetchFn: typeof fetch;
 
     constructor(config: EtherfuseConfig) {
         this.config = config;
+        this.fetchFn = config.fetchFn || ((input, init) => fetch(input, init));
         this.blockchain = config.defaultBlockchain || 'stellar';
     }
 
@@ -662,7 +664,7 @@ export class EtherfuseClient {
         const url = `${this.config.baseUrl}/ramp/order/fiat_received`;
         this.debugLog(`[Etherfuse] POST ${url}`, JSON.stringify({ orderId }));
 
-        const response = await fetch(url, {
+        const response = await this.fetchFn(url, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -802,7 +804,7 @@ export class EtherfuseClient {
         const url = `${this.config.baseUrl}${endpoint}`;
         this.debugLog(`[Etherfuse] ${method} ${url}`, body ? JSON.stringify(body) : '');
 
-        const response = await fetch(url, {
+        const response = await this.fetchFn(url, {
             method,
             headers: {
                 'Content-Type': 'application/json',
@@ -844,7 +846,7 @@ export class EtherfuseClient {
         const url = `${this.config.baseUrl}${endpoint}`;
         this.debugLog(`[Etherfuse] ${method} ${url}`, body ? JSON.stringify(body) : '');
 
-        const response = await fetch(url, {
+        const response = await this.fetchFn(url, {
             method,
             headers: {
                 'Content-Type': 'application/json',

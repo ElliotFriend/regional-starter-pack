@@ -99,6 +99,30 @@ describe('ensureOrganization', () => {
     });
 });
 
+describe('fetchFn', () => {
+    it('uses an injected fetchFn when provided', async () => {
+        const fetchFn = vi.fn(
+            async (_input: RequestInfo | URL, _init?: RequestInit) =>
+                new Response(JSON.stringify(organizationGet), { status: 200 }),
+        );
+        const client = new EtherfuseClient({
+            apiKey: API_KEY,
+            baseUrl: BASE_URL,
+            fetchFn: fetchFn as typeof fetch,
+        });
+
+        const org = await client.ensureOrganization({
+            stellarPublicKey: STELLAR_PUBKEY,
+            email: 'user@example.com',
+            displayName: 'Probe MX',
+        });
+
+        expect(fetchFn).toHaveBeenCalledTimes(1);
+        expect(fetchFn.mock.calls[0][0]).toBe(`${BASE_URL}/organization`);
+        expect(org.id).toBe(organizationGet.id);
+    });
+});
+
 describe('submitVerification', () => {
     it('sends curp under additionalInfo and the MEX address', async () => {
         const input: EtherfuseVerificationInput = {
