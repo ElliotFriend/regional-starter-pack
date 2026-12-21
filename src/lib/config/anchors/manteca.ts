@@ -51,7 +51,7 @@ export const manteca: AnchorProfile = {
         {
             kind: 'workaround',
             title: 'Argentina ID uploads can stall',
-            text: 'In the Argentina sandbox, about half of identity-document uploads stay IN_PROGRESS indefinitely, with no rejection reason, so that user never becomes ACTIVE (seen December 2026). Onboard a new user to retry.',
+            text: 'In the Argentina sandbox, some identity-document uploads (4 of 10 in December 2026) stay IN_PROGRESS indefinitely, with no rejection reason, so that user never becomes ACTIVE. Onboard a new user to retry.',
         },
         {
             kind: 'note',
@@ -85,8 +85,8 @@ export const manteca: AnchorProfile = {
         },
         {
             kind: 'blocker',
-            title: 'Brazil off-ramp payout can stall',
-            text: 'In sandbox, Brazil’s off-ramp PIX payout can stall at the withdraw stage after the USDC is received and sold. Argentina’s payout completes.',
+            title: 'Brazil off-ramp payout stalls',
+            text: 'In sandbox, Brazil’s off-ramp PIX payout stalls at the withdraw stage (PENDING indefinitely) after the USDC is received and sold. Argentina’s payout completes.',
         },
         {
             kind: 'note',

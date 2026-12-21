@@ -35,13 +35,19 @@ export const etherfuse: AnchorProfile = {
     knownIssues: [
         {
             kind: 'blocker',
-            title: 'Brazil (PIX) support is unverified',
-            text: "Brazil support (BRL ↔ TESOURO over PIX) is underway and undocumented: Etherfuse's published FX API and OpenAPI spec currently cover only Mexico (MXN ↔ CETES over SPEI) plus USD-denominated stablecoins (USDC, EURC). The Brazil/PIX request and response shapes in this client are speculative and unverified against a live environment.",
+            title: 'Customer onboarding endpoints removed',
+            text: 'Etherfuse removed /ramp/onboarding-url (404) and the agreement endpoints (410), so this client can’t onboard customers; KYC now runs through the /idv launch or the v2 verification API.',
         },
         {
-            kind: 'workaround',
-            title: 'Agreements API returns 406',
-            text: 'If you try to create your customers through API calls, submitting the various "agreements" via POST requests to Etherfuse currently fails with a 406 error. This blocks customer KYC via these API methods. The Onboarding URL approach still works.',
+            kind: 'blocker',
+            title: 'v1 API sunsets January 17, 2027',
+            text: 'Every /ramp/* endpoint this client uses is deprecated and stops working on January 17, 2027; new features, including Brazil, ship in v2 only.',
+            link: 'https://docs.etherfuse.com/changelog/deprecations',
+        },
+        {
+            kind: 'blocker',
+            title: 'Brazil (PIX) client shapes are outdated',
+            text: 'Brazil (BRL ↔ TESOURO over PIX) runs in sandbox through the v2 API (brlBankDetails payment accounts, not PIX keys); this client’s v1 PIX-key shapes don’t match it, and production isn’t open yet.',
         },
     ],
     regions: {

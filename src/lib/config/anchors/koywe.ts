@@ -41,14 +41,29 @@ export const koywe: AnchorProfile = {
     },
     knownIssues: [
         {
+            kind: 'blocker',
+            title: 'Stellar off-ramp orders fail',
+            text: 'POST /rest/orders for USDC on Stellar returns 500 ("Technical issues with wallet service") for MXN and COP payouts, while the same order on Polygon succeeds (seen December 2026).',
+        },
+        {
+            kind: 'blocker',
+            title: 'No on-ramp settles in sandbox',
+            text: 'Khipu order creation returns 500 ("Error posting to Khipu API") and QRI returns 400; WIREAR orders are created but stay WAITING without a support-simulated wire (seen December 2026).',
+        },
+        {
+            kind: 'blocker',
+            title: 'Argentina bank-account registration fails',
+            text: 'Argentina off-ramp is blocked at bank-account registration: POST /rest/bank-accounts returns a 400 ownership-validation error even for Koywe’s documented DNI↔CVU test pairs. Mexico and Colombia accounts register.',
+        },
+        {
             kind: 'note',
             title: 'Chile, Peru, and Brazil are not wired',
-            text: "Regional coverage wired here: Argentina (CVU/QR), Mexico (SPEI), Colombia (PSE), all to USDC on Stellar. Chile (CLP) and Peru (PEN) are also supported by Koywe but not yet wired into this app. Brazil (BRL) on-ramps via PIX, but its off-ramp is not in Koywe's bank-account currency enum, so Brazil is intentionally excluded for now.",
+            text: 'This app wires Argentina (CVU/QR), Mexico (SPEI), and Colombia (PSE) to USDC on Stellar; Koywe also ramps CLP, PEN, and BRL (PIX), but those markets are not wired here yet.',
         },
         {
             kind: 'note',
             title: 'MX and CO off-ramps are unverified',
-            text: 'Off-ramp payout-account registration is only sandbox-verifiable for Argentina (which has documented whitelisted test pairs, and is itself currently Koywe-side broken). Mexico and Colombia off-ramps are wired to spec but have no published sandbox test identities, so they cannot be verified end-to-end in the sandbox.',
+            text: 'Mexico and Colombia payout accounts register in the sandbox with generated IDs, but Stellar off-ramp orders fail at creation, so neither settles end to end.',
         },
         {
             kind: 'workaround',
@@ -56,24 +71,14 @@ export const koywe: AnchorProfile = {
             text: 'Koywe does not return a Stellar issuer for USDC (it is network-dependent), so the integration injects PUBLIC_USDC_ISSUER for the active network.',
         },
         {
-            kind: 'workaround',
-            title: 'Hosted KYC widget is unconfirmed',
-            text: 'The hosted KYC widget URL endpoint is unconfirmed in the sandbox; the client surfaces a clear "not implemented" state until it is wired up. Complete KYC for the test user via the Koywe dashboard.',
-        },
-        {
-            kind: 'workaround',
-            title: 'Only Khipu on-ramps settle in sandbox',
-            text: 'On-ramp is verified end-to-end in the sandbox: a Khipu order (pay 1234/123456 on the hosted test page) advances WAITING → EXECUTING → IN_PROGRESS → DELIVERED and lands canonical USDC on Stellar testnet at the destination address, matching the quoted amount. WIREAR and QRI orders stay in WAITING (only Khipu has a sandbox pay page).',
+            kind: 'note',
+            title: 'Hosted KYC URL is undocumented',
+            text: 'POST /rest/kyc-url (email, countryOfOperation) returns a hosted sandbox KYC link but is missing from the OpenAPI spec; this app uses delegated KYC instead.',
         },
         {
             kind: 'note',
-            title: 'Off-ramp order fields are unverified',
-            text: 'The off-ramp order field name and the submit-tx-hash REST path follow the documented OpenAPI spec but have not been verified end-to-end against the live sandbox.',
-        },
-        {
-            kind: 'blocker',
-            title: 'Bank-account registration fails',
-            text: "Off-ramp is blocked at bank-account registration: POST /rest/bank-accounts returns a 400 ownership-validation error even for Koywe's own documented DNI↔CVU test pairs. Appears to be a non-functional sandbox validation backend on Koywe's side.",
+            title: 'Stellar tx-hash step is unverified',
+            text: 'The destinationAddress order field and the POST /rest/orders/{id}/txHash route are confirmed live, but a Stellar deposit and hash submission has not run end to end.',
         },
         {
             kind: 'note',

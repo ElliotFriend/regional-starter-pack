@@ -50,6 +50,16 @@ export const seevcash: AnchorProfile = {
     }),
     knownIssues: [
         {
+            kind: 'blocker',
+            title: 'SEP-10 rejects every account',
+            text: 'Since December 2026 the anchor’s stellar.toml declares mainnet and SEP-10 rejects every account with account_not_registered, so no flow can authenticate. The issues below predate this.',
+        },
+        {
+            kind: 'blocker',
+            title: 'SEP endpoints send no CORS headers',
+            text: 'Only stellar.toml sends CORS headers, so a browser can’t call the SEP-6, SEP-10, SEP-12, SEP-24, or SEP-38 endpoints directly.',
+        },
+        {
             kind: 'workaround',
             title: 'SEP-24 page returns a server error',
             text: 'SEP-24 (interactive) is advertised, but its hosted page returns a server error, so the app uses SEP-6 only.',
@@ -71,8 +81,8 @@ export const seevcash: AnchorProfile = {
         },
         {
             kind: 'note',
-            title: 'Fees disagree across endpoints',
-            text: 'Fees disagree across /sep6/info, the SEP-24 /info, the SEP-6 responses, and SEP-38 quotes.',
+            title: 'Fees read zero; cost is in the spread',
+            text: 'Every fee field in /sep6/info, the SEP-24 /info, and SEP-38 quotes reads 0; the cost sits in a directional spread (about 12.50 GHS/USDC buying, 11.95 selling).',
         },
     ],
     regions: {

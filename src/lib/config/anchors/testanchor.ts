@@ -40,11 +40,6 @@ export const testanchor: AnchorProfile = {
             title: 'SEP-6 withdrawals never become payable',
             text: 'SEP-6 withdrawals stay incomplete and never reach pending_user_transfer_start, so the programmatic off-ramp can’t finish. The SEP-24 off-ramp works.',
         },
-        {
-            kind: 'note',
-            title: 'Auth errors lack CORS headers',
-            text: 'A 403 for a missing or invalid SEP-10 token has no CORS header, so a browser sees a network error instead of the 403.',
-        },
     ],
     regions: {
         testnet: {

@@ -40,10 +40,15 @@ export const trmock: AnchorProfile = {
     },
     knownIssues: [
         {
+            kind: 'blocker',
+            title: 'Mock anchor is offline',
+            text: 'tr-mock-anchor.fly.dev no longer resolves (seen December 2026), so no SEP flow can run against it. The issues below describe it when it was up.',
+        },
+        {
             kind: 'note',
             title: 'Mock anchor, not operated by BiLira',
             text: 'This is a mock, not a live anchor. It is built by an independent developer to model a Turkish ramp, is not operated by BiLira, and moves no real money. Treat it as a sandbox stand-in until a production Turkish anchor ships.',
-            link: 'https://tr-mock-anchor.fly.dev/mainnet',
+            link: 'https://github.com/kaankacar/tr-mock-anchor',
         },
         {
             kind: 'workaround',

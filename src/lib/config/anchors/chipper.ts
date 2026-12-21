@@ -51,7 +51,7 @@ export const chipper: AnchorProfile = {
         {
             kind: 'workaround',
             title: 'Sandbox cents choose the outcome',
-            text: 'In sandbox, a mobile money collection’s cents choose its outcome, and orders collect amount + 0.5% fee. A total ending in .51 or .52 fails, and .50 or .99 completes after a delay (e.g. 100 GHS collects 100.50); the app warns before you confirm.',
+            text: 'In sandbox, a mobile money collection’s cents choose its outcome, and orders collect amount + 0.5% fee. A total ending in .51 fails, .52 or .99 stays pending, and .50 completes after a delay (e.g. 100 GHS collects 100.50); the app warns before you confirm.',
         },
         {
             kind: 'note',
@@ -59,24 +59,24 @@ export const chipper: AnchorProfile = {
             text: 'Off-ramp USDC must be sent with the order’s memo ID; a payment without it is held for manual review.',
         },
         {
-            kind: 'note',
-            title: 'No bank on-ramp in Ghana yet',
-            text: 'Bank-transfer pay-ins (virtual accounts) are still rolling out and aren’t available in Ghana yet, so the app offers bank on-ramps in Kenya only. Bank payouts work in both.',
+            kind: 'blocker',
+            title: 'Bank deposit simulation is down',
+            text: 'A bank on-ramp pays into a per-order virtual account, but the sandbox’s deposit simulation endpoint returns 404 (seen December 2026), so bank on-ramps can’t complete in sandbox.',
         },
         {
             kind: 'note',
-            title: 'Bank deposits are simulated',
-            text: 'A bank on-ramp pays into a per-order virtual account; in sandbox the transfer is simulated with the Simulate deposit button.',
+            title: 'Ghana bank on-ramp not enabled',
+            text: 'Chipper now opens Ghana virtual accounts, but the app offers bank on-ramps in Kenya only until settlement is verified. Bank payouts work in both.',
         },
         {
             kind: 'note',
-            title: 'PYUSD is not on testnet',
-            text: 'PYUSD on Stellar is listed in capabilities but isn’t on testnet yet, so the app offers USDC only.',
+            title: 'PYUSD payouts fail on testnet',
+            text: 'PYUSD on Stellar is listed in capabilities, but the sandbox refuses PYUSD payouts to testnet addresses (invalid_address), so the app offers USDC only.',
         },
         {
             kind: 'note',
-            title: 'Production requires KYB',
-            text: 'Production requires the platform to complete KYB, and each order carries the end user’s details in from.kyc. The sandbox doesn’t require it, and the field list isn’t documented yet.',
+            title: 'Production access is per organization',
+            text: 'Chipper enables production per organization on request, and orders carry the end user’s details in from.kyc. The sandbox doesn’t require it, and the order from.kyc fields aren’t documented (requirements vary by corridor).',
         },
     ],
     regions: {
