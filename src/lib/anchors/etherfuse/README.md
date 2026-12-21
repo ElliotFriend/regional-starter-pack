@@ -319,7 +319,7 @@ Single-resource lookups (`getCustomer`, `getOnRampOrder`, `getOffRampOrder`, `li
 
 ```typescript
 // Simulate a fiat payment received event for an on-ramp order (sandbox only).
-const statusCode = await etherfuse.simulateFiatReceived(orderId);
+const statusCode = await etherfuse.simulateFiatReceivedV1(orderId);
 // 200 on success, 400 or 404 on failure
 ```
 

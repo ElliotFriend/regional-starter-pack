@@ -23,7 +23,7 @@ export const POST: RequestHandler = async ({ request }) => {
                 if (!orderId) {
                     throw error(400, 'orderId is required for simulateFiatReceived action');
                 }
-                const statusCode = await getEtherfuse().simulateFiatReceived(orderId);
+                const statusCode = await getEtherfuse().simulateFiatReceivedV1(orderId);
                 return Response.json({ success: statusCode === 200, statusCode });
             }
             default:

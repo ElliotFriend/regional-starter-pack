@@ -861,3 +861,68 @@ export interface EtherfuseProblem {
     status?: number;
     detail?: string;
 }
+
+// =============================================================================
+// v2 quotes and orders
+// =============================================================================
+
+export type EtherfuseOrderStatusV2 =
+    | 'created'
+    | 'funded'
+    | 'completed'
+    | 'failed'
+    | 'canceled'
+    | 'refunded'
+    | 'claimable'
+    | 'sourcingLiquidity';
+
+export interface EtherfuseFee {
+    type: string;
+    amount: string;
+    asset: string;
+    bps?: number;
+}
+
+export interface EtherfuseQuoteV2 {
+    quoteId: string;
+    sourceAsset: string;
+    destinationAsset: string;
+    sourceAmount: string;
+    destinationAmount: string;
+    sourceRail: string;
+    destinationRail: string;
+    rateAfterFees: string;
+    feeAmount: string;
+    feeBps: number;
+    fees: EtherfuseFee[];
+    createdAt: string;
+    expiresAt: string;
+}
+
+export type EtherfuseFundingDestination =
+    | { clabe: string; bankName?: string; recipientName?: string }
+    | {
+          address: string;
+          expiresAt: string | null;
+          preparedTransaction?: { transaction: string; refreshAfter: string };
+      }
+    | { brCode: string };
+
+export interface EtherfuseOrderV2 {
+    id: string;
+    organizationId: string;
+    status: EtherfuseOrderStatusV2;
+    fees: EtherfuseFee[];
+    fundingInstructions: {
+        rail: string;
+        fundingDeadline: string;
+        reference?: string;
+        destination?: EtherfuseFundingDestination;
+    } | null;
+    fundingTransactionId?: string | null;
+    deliveryTransactionId: string | null;
+    failure?: { code: string; message?: string } | null;
+    createdAt: string;
+    updatedAt: string;
+    completedAt: string | null;
+}

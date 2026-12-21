@@ -58,6 +58,8 @@ import {
     type EtherfuseKycIdentityRequest,
     type EtherfuseKycDocumentRequest,
     type EtherfuseOrganization,
+    type EtherfuseQuoteV2,
+    type EtherfuseOrderV2,
     type EtherfuseKyc,
     type EtherfuseVerificationInput,
     type EtherfuseProblem,
@@ -109,6 +111,7 @@ export class EtherfuseClient {
     private readonly config: EtherfuseConfig;
     private readonly blockchain: string;
     private readonly fetchFn: typeof fetch;
+    private cetesAsset?: string;
 
     constructor(config: EtherfuseConfig) {
         this.config = config;
@@ -661,7 +664,7 @@ export class EtherfuseClient {
      *
      * @returns The HTTP status code from the Etherfuse API (200, 400, or 404).
      */
-    async simulateFiatReceived(orderId: string): Promise<number> {
+    async simulateFiatReceivedV1(orderId: string): Promise<number> {
         const url = `${this.config.baseUrl}/ramp/order/fiat_received`;
         this.debugLog(`[Etherfuse] POST ${url}`, JSON.stringify({ orderId }));
 
@@ -841,6 +844,88 @@ export class EtherfuseClient {
             `/organization/${organizationId}/payment_accounts`,
         );
         return page.items;
+    }
+
+    /** Create a quote between two stored payment accounts. */
+    async createQuote(
+        organizationId: string,
+        args: {
+            sourceAccountId: string;
+            destinationAccountId: string;
+            sourceAsset: string;
+            destinationAsset: string;
+            sourceAmount: string;
+        },
+    ): Promise<EtherfuseQuoteV2> {
+        return this.requestV2<EtherfuseQuoteV2>('POST', `/organization/${organizationId}/quote`, {
+            source: { type: 'stored', id: args.sourceAccountId },
+            destination: { type: 'stored', id: args.destinationAccountId },
+            sourceAsset: args.sourceAsset,
+            destinationAsset: args.destinationAsset,
+            sourceAmount: args.sourceAmount,
+        });
+    }
+
+    /**
+     * Create an order from a quote. An off-ramp order's
+     * `fundingInstructions.destination` is absent here and appears on a later `getOrder`.
+     */
+    async createOrder(organizationId: string, quoteId: string): Promise<EtherfuseOrderV2> {
+        return this.requestV2<EtherfuseOrderV2>('POST', `/organization/${organizationId}/order`, {
+            quoteId,
+        });
+    }
+
+    /** Refresh funding instructions once `preparedTransaction.refreshAfter` has passed. */
+    async refreshFundingInstructions(
+        organizationId: string,
+        orderId: string,
+    ): Promise<EtherfuseOrderV2> {
+        return this.requestV2<EtherfuseOrderV2>(
+            'POST',
+            `/organization/${organizationId}/order/${orderId}/funding_instructions/refresh`,
+        );
+    }
+
+    /** Fetch an order, or `null` if it does not exist. */
+    async getOrder(organizationId: string, orderId: string): Promise<EtherfuseOrderV2 | null> {
+        try {
+            return await this.requestV2<EtherfuseOrderV2>(
+                'GET',
+                `/organization/${organizationId}/order/${orderId}`,
+            );
+        } catch (e) {
+            if (e instanceof EtherfuseError && e.statusCode === 404) return null;
+            throw e;
+        }
+    }
+
+    /** Simulate an incoming fiat deposit for an on-ramp order. **Sandbox only.** */
+    async simulateFiatReceived(
+        organizationId: string,
+        orderId: string,
+        amount: string,
+    ): Promise<void> {
+        await this.requestV2(
+            'POST',
+            `/organization/${organizationId}/order/${orderId}/fiat_received`,
+            { amount },
+        );
+    }
+
+    /** CETES asset id (`CODE:ISSUER`) on Stellar, cached per client instance. */
+    async cetesAssetId(): Promise<string> {
+        if (this.cetesAsset) return this.cetesAsset;
+        const res = await this.requestV2<{ tokens: { asset: string; symbol: string }[] }>(
+            'GET',
+            '/supported_assets?chain=stellar&currency=mxn',
+        );
+        const cetes = res.tokens.find((t) => t.symbol === 'CETES');
+        if (!cetes) {
+            throw new EtherfuseError('CETES not listed in supported assets', 'UNKNOWN_ERROR', 0);
+        }
+        this.cetesAsset = cetes.asset;
+        return cetes.asset;
     }
 
     /**

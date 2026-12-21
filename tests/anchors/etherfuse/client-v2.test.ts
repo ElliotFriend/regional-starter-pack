@@ -18,6 +18,13 @@ import paymentAccountWalletReady from './fixtures/payment-account-wallet-ready.j
 import paymentAccountsList from './fixtures/payment-accounts-list.json';
 import paymentAccount409 from './fixtures/payment-account-409.json';
 import verificationSubmit from './fixtures/verification-submit.json';
+import quoteOnramp from './fixtures/quote-onramp.json';
+import orderOnrampCreated from './fixtures/order-onramp-created.json';
+import orderOnrampCompleted from './fixtures/order-onramp-completed.json';
+import orderOfframpCreated from './fixtures/order-offramp-created.json';
+import orderOfframpCompleted from './fixtures/order-offramp-completed.json';
+import orderExpiredQuote from './fixtures/order-expired-quote-problem.json';
+import supportedAssets from './fixtures/supported-assets-stellar-mxn.json';
 
 const BASE_URL = 'http://etherfuse.test';
 const API_KEY = 'test-api-key';
@@ -419,5 +426,154 @@ describe('debug logging', () => {
         await createClient().getKyc(ORG_ID);
         expect(log).not.toHaveBeenCalled();
         expect(err).not.toHaveBeenCalled();
+    });
+});
+
+describe('v2 quotes, orders, and assets', () => {
+    const ORDER_URL = `${BASE_URL}/organization/${ORG_ID}/order`;
+
+    it('createQuote sends stored account refs and asset ids', async () => {
+        let body: Record<string, unknown> | undefined;
+        server.use(
+            http.post(`${BASE_URL}/organization/${ORG_ID}/quote`, async ({ request }) => {
+                body = (await request.json()) as Record<string, unknown>;
+                return HttpResponse.json(quoteOnramp, { status: 201 });
+            }),
+        );
+        const quote = await createClient().createQuote(ORG_ID, {
+            sourceAccountId: 'src-id',
+            destinationAccountId: 'dst-id',
+            sourceAsset: 'MXN',
+            destinationAsset: quoteOnramp.destinationAsset,
+            sourceAmount: '100',
+        });
+        expect(body).toEqual({
+            source: { type: 'stored', id: 'src-id' },
+            destination: { type: 'stored', id: 'dst-id' },
+            sourceAsset: 'MXN',
+            destinationAsset: quoteOnramp.destinationAsset,
+            sourceAmount: '100',
+        });
+        expect(quote.quoteId).toBe(quoteOnramp.quoteId);
+    });
+
+    it('createOrder posts quoteId and returns fundingInstructions with a CLABE', async () => {
+        let body: Record<string, unknown> | undefined;
+        server.use(
+            http.post(ORDER_URL, async ({ request }) => {
+                body = (await request.json()) as Record<string, unknown>;
+                return HttpResponse.json(orderOnrampCreated, { status: 201 });
+            }),
+        );
+        const order = await createClient().createOrder(ORG_ID, quoteOnramp.quoteId);
+        expect(body).toEqual({ quoteId: quoteOnramp.quoteId });
+        expect(order.status).toBe('created');
+        expect(order.fundingInstructions?.rail).toBe('spei');
+        expect(order.fundingInstructions?.reference).toBe('1000581');
+    });
+
+    it('getOrder returns null on 404', async () => {
+        server.use(
+            http.get(`${ORDER_URL}/missing`, () =>
+                HttpResponse.json(
+                    { type: 'https://x/errors/not-found', status: 404 },
+                    { status: 404 },
+                ),
+            ),
+        );
+        expect(await createClient().getOrder(ORG_ID, 'missing')).toBeNull();
+    });
+
+    it('getOrder returns completed', async () => {
+        server.use(
+            http.get(`${ORDER_URL}/${orderOnrampCompleted.id}`, () =>
+                HttpResponse.json(orderOnrampCompleted),
+            ),
+        );
+        const order = await createClient().getOrder(ORG_ID, orderOnrampCompleted.id);
+        expect(order?.status).toBe('completed');
+        expect(order?.deliveryTransactionId).toBeTruthy();
+    });
+
+    it('off-ramp order has no destination on create', async () => {
+        server.use(
+            http.post(ORDER_URL, () => HttpResponse.json(orderOfframpCreated, { status: 201 })),
+        );
+        const order = await createClient().createOrder(ORG_ID, 'q');
+        expect(order.fundingInstructions?.rail).toBe('stellar');
+        expect(order.fundingInstructions?.destination).toBeUndefined();
+    });
+
+    it('off-ramp order exposes address and preparedTransaction once polled', async () => {
+        server.use(
+            http.get(`${ORDER_URL}/${orderOfframpCompleted.id}`, () =>
+                HttpResponse.json(orderOfframpCompleted),
+            ),
+        );
+        const order = await createClient().getOrder(ORG_ID, orderOfframpCompleted.id);
+        const dest = order?.fundingInstructions?.destination as {
+            address: string;
+            preparedTransaction: { transaction: string };
+        };
+        expect(dest.address).toMatch(/^G[A-Z2-7]{55}$/);
+        expect(dest.preparedTransaction.transaction).toBeTruthy();
+    });
+
+    it('refreshFundingInstructions posts to /order/{id}/funding_instructions/refresh', async () => {
+        let called = false;
+        server.use(
+            http.post(`${ORDER_URL}/o1/funding_instructions/refresh`, () => {
+                called = true;
+                return HttpResponse.json(orderOfframpCompleted);
+            }),
+        );
+        const order = await createClient().refreshFundingInstructions(ORG_ID, 'o1');
+        expect(called).toBe(true);
+        expect(order.id).toBe(orderOfframpCompleted.id);
+    });
+
+    it('createOrder with an expired quote throws EtherfuseError with the problem code', async () => {
+        server.use(
+            http.post(ORDER_URL, () => HttpResponse.json(orderExpiredQuote, { status: 400 })),
+        );
+        const err = await createClient()
+            .createOrder(ORG_ID, 'stale')
+            .catch((e: unknown) => e);
+        expect(err).toBeInstanceOf(EtherfuseError);
+        expect((err as EtherfuseError).code).toBe('quote-expired');
+        expect((err as EtherfuseError).statusCode).toBe(400);
+    });
+
+    it('simulateFiatReceived posts amount to /order/{id}/fiat_received', async () => {
+        let body: Record<string, unknown> | undefined;
+        server.use(
+            http.post(`${ORDER_URL}/o1/fiat_received`, async ({ request }) => {
+                body = (await request.json()) as Record<string, unknown>;
+                return new HttpResponse(null, { status: 200 });
+            }),
+        );
+        await expect(
+            createClient().simulateFiatReceived(ORG_ID, 'o1', '100'),
+        ).resolves.toBeUndefined();
+        expect(body).toEqual({ amount: '100' });
+    });
+
+    it('cetesAssetId resolves CODE:ISSUER from supported_assets and caches it', async () => {
+        let calls = 0;
+        let query = '';
+        server.use(
+            http.get(`${BASE_URL}/supported_assets`, ({ request }) => {
+                calls++;
+                query = new URL(request.url).search;
+                return HttpResponse.json(supportedAssets);
+            }),
+        );
+        const client = createClient();
+        const id = await client.cetesAssetId();
+        expect(id).toBe(supportedAssets.tokens.find((t) => t.symbol === 'CETES')!.asset);
+        expect(id).toMatch(/^CETES:G[A-Z2-7]{55}$/);
+        expect(query).toBe('?chain=stellar&currency=mxn');
+        await client.cetesAssetId();
+        expect(calls).toBe(1);
     });
 });

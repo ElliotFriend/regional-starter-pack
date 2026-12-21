@@ -1235,7 +1235,7 @@ describe('simulateFiatReceived', () => {
                 return new HttpResponse(null, { status: 200 });
             }),
         );
-        expect(await client.simulateFiatReceived('order-1')).toBe(200);
+        expect(await client.simulateFiatReceivedV1('order-1')).toBe(200);
     });
 
     it('returns 404 when the order is not found (no throw)', async () => {
@@ -1246,7 +1246,7 @@ describe('simulateFiatReceived', () => {
                 () => new HttpResponse('not found', { status: 404 }),
             ),
         );
-        expect(await client.simulateFiatReceived('missing')).toBe(404);
+        expect(await client.simulateFiatReceivedV1('missing')).toBe(404);
     });
 });
 
@@ -1358,7 +1358,7 @@ describe('debug logging', () => {
         const client = createClient();
         server.use(http.post(`${BASE_URL}/ramp/order/fiat_received`, () => HttpResponse.json({})));
         vi.mocked(console.log).mockClear();
-        await client.simulateFiatReceived('order-1');
+        await client.simulateFiatReceivedV1('order-1');
         expect(console.log).not.toHaveBeenCalled();
     });
 
