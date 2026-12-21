@@ -11,7 +11,7 @@ paths:
 
 `tests/config/anchors.test.ts` and `tests/config/scorecard.test.ts` pin these semantics; treat them as the contract.
 
-## Two lenses (`src/lib/config/anchors.ts`)
+## Two lenses (`src/lib/config/anchors/criteria.ts`)
 
 Each criterion scores `met` / `partial` / `failed` / `unverified`; build scorecards with `makeCriteria()` (unspecified criteria default to `unverified`).
 

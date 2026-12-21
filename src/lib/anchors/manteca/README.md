@@ -36,7 +36,7 @@ together into any TypeScript project — the only external dependency is
 >   entry (muxed `M…`), NOT the `depositAddress` scalar (Manteca fills it with
 >   the EVM address). A sandbox CVU lookup returns the recipient name
 >   `"undefined undefined"`, which the client drops (December 2026). See
->   `knownIssues` in `src/lib/config/anchors.ts`.
+>   `knownIssues` in `src/lib/config/anchors/manteca.ts`.
 
 ## What it does
 

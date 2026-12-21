@@ -32,7 +32,8 @@ src/lib/server/           <- SvelteKit-specific singletons for API-key anchors (
 src/lib/api/              <- Browser fetch wrappers for those anchors' proxy routes
 src/lib/components/       <- Shared UI primitives (provider-agnostic)
 src/lib/stores/           <- wallet.svelte.ts (Varial), auth.ts (SEP-10 token cache)
-src/lib/config/           <- anchors.ts (+ two-lens criteria), scorecard.ts, regions.ts, rails.ts
+src/lib/config/           <- anchors.ts (ANCHORS, HONORABLE_MENTIONS), scorecard.ts, regions.ts, rails.ts
+src/lib/config/anchors/   <- one profile per curated anchor, honorable-mentions.ts, criteria.ts, types.ts
 src/routes/               <- SvelteKit pages and API routes
 ```
 
@@ -65,7 +66,7 @@ The `/src/lib/anchors/` directory is **framework-agnostic** and designed to be c
 | **Test Anchor** | Testnet (reference)         | SRT, USDC      | Bank (simulated)           | SEP-10          | Browser      |
 | **TR Mock**     | Türkiye (sandbox stand-in)  | USDC           | FAST (simulated)           | SEP-10          | Browser      |
 
-> **Honorable mentions:** anchors that don't clear the two-lens bar (e.g. AlfredPay, BlindPay, Abroad Finance, Transfero), plus in-vetting BD pipeline candidates flagged `vetting: true` (e.g. Bitso, Fonbnk, Yellow Card, PDAX), are surfaced on the region pages and in the [scorecard](#anchor-readiness-scorecard) with a per-criterion assessment. They have no client code; they live in `HONORABLE_MENTIONS` in `src/lib/config/anchors.ts`.
+> **Honorable mentions:** anchors that don't clear the two-lens bar (e.g. AlfredPay, BlindPay, Abroad Finance, Transfero), plus in-vetting BD pipeline candidates flagged `vetting: true` (e.g. Bitso, Fonbnk, Yellow Card, PDAX), are surfaced on the region pages and in the [scorecard](#anchor-readiness-scorecard) with a per-criterion assessment. They have no client code; they live in `HONORABLE_MENTIONS` in `src/lib/config/anchors/honorable-mentions.ts`.
 
 ### Example: Etherfuse (API key, server-side)
 
@@ -369,14 +370,14 @@ SeevCash and the test anchor need no configuration.
 
 ## Adding a New Anchor
 
-Curated anchors should clear the two-lens bar (`COMMERCIAL_CRITERIA` + `DEVELOPER_CRITERIA` in `src/lib/config/anchors.ts`). If they don't, or are still being evaluated, add them to `HONORABLE_MENTIONS` instead (no client code needed), with a `scorecard` and, for pipeline candidates, `vetting: true`.
+Curated anchors should clear the two-lens bar (`COMMERCIAL_CRITERIA` + `DEVELOPER_CRITERIA` in `src/lib/config/anchors/criteria.ts`). If they don't, or are still being evaluated, add them to `HONORABLE_MENTIONS` instead (no client code needed), with a `scorecard` and, for pipeline candidates, `vetting: true`.
 
 For a curated anchor:
 
 1. Create the client in `src/lib/anchors/<name>/`, test-first under `tests/anchors/<name>/`.
 2. **SEP anchor:** have the pages instantiate the client in the browser. **API-key anchor:** add a server singleton (`src/lib/server/<name>Instance.ts`), browser wrappers (`src/lib/api/<name>.ts`), and proxy routes (`src/routes/api/anchor/<name>/*`), and list its env vars in `.env.example`.
 3. Create `src/routes/anchors/<name>/+page.svelte` (landing, using `AnchorRegionSelector`) and the flow pages.
-4. Add the anchor to `ANCHORS` in `src/lib/config/anchors.ts` and to its regions in `src/lib/config/regions.ts`.
+4. Add the anchor's profile as `src/lib/config/anchors/<id>.ts`, list it in `ANCHORS` in `src/lib/config/anchors.ts`, and add it to its regions in `src/lib/config/regions.ts`.
 5. Document it in `src/lib/anchors/<name>/README.md` and the provider indexes.
 
 The `adding-an-anchor` Claude Code skill walks through the details.

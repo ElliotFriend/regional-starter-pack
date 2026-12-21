@@ -19,7 +19,7 @@ import {
     type HonorableMention,
     type CriterionStatus,
     type ScoredCriterion,
-} from './anchors';
+} from '#lib/config/anchors.ts';
 
 export type ReadinessVerdict = 'ready' | 'partial' | 'blocked';
 

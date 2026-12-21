@@ -1,6 +1,6 @@
 # Stellar Regional Starter Pack
 
-SvelteKit demo app plus a portable anchor-integration library for fiat on/off ramps on Stellar. Each anchor has its own client in `src/lib/anchors/<name>/` and its own flow pages under `src/routes/anchors/<name>/`. Curated anchors live in `ANCHORS`, candidates in `HONORABLE_MENTIONS` (`src/lib/config/anchors.ts`).
+SvelteKit demo app plus a portable anchor-integration library for fiat on/off ramps on Stellar. Each anchor has its own client in `src/lib/anchors/<name>/` and its own flow pages under `src/routes/anchors/<name>/`. Curated anchors live in `ANCHORS`, candidates in `HONORABLE_MENTIONS`, both exported from `src/lib/config/anchors.ts`; each curated profile sits in `src/lib/config/anchors/<id>.ts`.
 
 Topic rules load automatically from `.claude/rules/` when you touch matching files: anchor integrations (`anchor-integrations.md`) and curation/scorecard (`curation-and-scorecard.md`). Workflows live in skills: `adding-an-anchor`, `assessing-an-anchor`.
 

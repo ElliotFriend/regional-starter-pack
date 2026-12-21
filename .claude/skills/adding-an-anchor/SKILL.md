@@ -28,9 +28,9 @@ Each curated anchor owns its own client and bespoke flow pages. Nothing is share
 
 ## 4. Config
 
-- `ANCHORS` in `src/lib/config/anchors.ts`, with `regions`, `scorecard` (`makeCriteria`), `knownIssues`, `devOnboarding`, `integrationFlow`, `links`, and an optional `logo` in `static/anchor-logos/`.
+- A profile in `src/lib/config/anchors/<id>.ts` (`export const <id>: AnchorProfile`), imported and listed in `ANCHORS` in `src/lib/config/anchors.ts`, with `regions`, `scorecard` (`makeCriteria`), `knownIssues`, `devOnboarding`, `integrationFlow`, `links`, and an optional `logo` in `static/anchor-logos/`.
 - The region's `anchors` list (and description) in `src/lib/config/regions.ts`.
-- Update the pinned counts and lists in `tests/config/anchors.test.ts`, `scorecard.test.ts`, and `regions.test.ts`. If the anchor graduates from `HONORABLE_MENTIONS`, remove that entry.
+- Update the pinned counts and lists in `tests/config/anchors.test.ts`, `scorecard.test.ts`, and `regions.test.ts`. If the anchor graduates from `HONORABLE_MENTIONS` (`src/lib/config/anchors/honorable-mentions.ts`), remove that entry.
 
 ## 5. Docs
 
