@@ -76,7 +76,8 @@ export const etherfuse: AnchorProfile = {
             },
             {
                 title: 'Complete Sandbox KYC',
-                description: 'Submit identity details and documents over the API (sandbox KYC).',
+                description:
+                    'Submit identity details and an occupation questionnaire over the API (sandbox KYC).',
             },
             {
                 title: 'Register CLABE and Wallet',
