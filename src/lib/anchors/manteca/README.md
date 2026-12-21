@@ -2,7 +2,7 @@
 
 Portable, framework-agnostic client for the [Manteca](https://manteca.dev) v2
 crypto fiat on/off-ramp API. Copy `client.ts`, `types.ts`, and `index.ts`
-together into any TypeScript project — the only external dependency is
+together into any TypeScript project. The only external dependency is
 `@stellar/stellar-sdk` (used to validate Stellar public keys).
 
 > **Status: Brazil, Argentina, and Colombia sandbox-verified (re-verified for
@@ -69,7 +69,7 @@ demo app does not yet wire.
 
 ## Auth model
 
-A single **static API key** sent in the `md-api-key` header on every request —
+A single **static API key** sent in the `md-api-key` header on every request:
 no OAuth, no token refresh. **Server-side only**: the key must never reach the
 browser. In this repo the key comes from `$app/env/private` and is read by
 `src/lib/server/mantecaInstance.ts`; the browser talks to
@@ -113,7 +113,7 @@ A _synthetic_ is Manteca's orchestration entity: one API call chains
 (`STARTING → WAITING → ACTIVE → COMPLETED`/`CANCELLED`). This client uses
 **automatic mode** so the demo app can poll `getSynthetic` to completion rather
 than running a webhook receiver. `MantecaSynthetic.isTerminal` is `true` once a
-terminal status is reached — stop polling then.
+terminal status is reached; stop polling then.
 
 A stage error does not end a synthetic: Manteca retries the stage for several
 minutes while the status stays `ACTIVE` (`retrying: true`, error text in
@@ -135,13 +135,13 @@ Call `getMissingPersonalData` to see what's still pending, and poll `getUser`
 until `status === 'ACTIVE'`. Onboarding task statuses are `PENDING`,
 `IN_PROGRESS`, `COMPLETED`, `FAILED` (with `rejectionReason`), and `EXPIRED`.
 
-### Pricing — no separate fee endpoint
+### Pricing: no separate fee endpoint
 
 Crypto ramp economics live in the price itself: `getPrice` returns nominal
 `buy`/`sell` **and** `effectiveBuy`/`effectiveSell` (spread/fee-inclusive). The
 `/broker/v1/.../fee/{ticker}` endpoint belongs to Manteca's separate
 **Broker-as-a-Service** (Argentine securities: MEP dollar, CEDEARs, bonds) and
-does **not** apply to crypto ramps — we do not call it. `getQuote` transacts at
+does **not** apply to crypto ramps; we do not call it. `getQuote` transacts at
 the effective price (buy for on-ramp, sell for off-ramp) and reports the implied
 `spreadFraction`. Note that `buy`/`sell` already include Manteca's spread, so
 `spreadFraction` measures only the integrator's configured fee on top of it.
@@ -155,22 +155,22 @@ The client maps these to `MantecaError` with `code` = `internalStatus`,
 
 ## Quality-criteria assessment (curated bar)
 
-| Criterion                            | Status                                                                                              |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| Locally denominated asset on Stellar | **USDC on Stellar** (no BRL-denominated Stellar token)                                              |
-| Local payment rails                  | **PIX** (BR), **CVU/CBU/alias** (AR), and **BRE-B** (CO) exercised in sandbox                       |
-| Competitive rates (<25 bps)          | **Unverified** — sandbox prices embed Manteca's spread; production ~50–60 bps per survey            |
-| Well-documented developer access     | **Strong** docs; sandbox keys sales-gated (not self-serve)                                          |
-| High-fidelity sandbox                | **Met** — both Stellar legs settle end-to-end in sandbox (on-ramp lands USDC, off-ramp receives it) |
-| Deep liquidity                       | **Unverified** — no public volume figures                                                           |
+| Criterion                            | Status                                                                                             |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| Locally denominated asset on Stellar | **USDC on Stellar** (no BRL-denominated Stellar token)                                             |
+| Local payment rails                  | **PIX** (BR), **CVU/CBU/alias** (AR), and **BRE-B** (CO) exercised in sandbox                      |
+| Competitive rates (<25 bps)          | **Unverified**: sandbox prices embed Manteca's spread; production ~50-60 bps per survey            |
+| Well-documented developer access     | **Strong** docs; sandbox keys sales-gated (not self-serve)                                         |
+| High-fidelity sandbox                | **Met**: both Stellar legs settle end-to-end in sandbox (on-ramp lands USDC, off-ramp receives it) |
+| Deep liquidity                       | **Unverified**: no public volume figures                                                           |
 
 High-fidelity-sandbox is scored **met**: both Stellar legs now settle end-to-end
-in Manteca's sandbox — the on-ramp lands real testnet USDC on-chain and the
+in Manteca's sandbox: the on-ramp lands real testnet USDC on-chain and the
 off-ramp detects the inbound on-chain USDC payment and sells it (the mocked fiat
 payout can stall afterwards). The earlier Stellar-settlement gap was fixed by Manteca (June 2026).
 Manteca stays **curated**. (Note: the developer-readiness scorecard still computes
-a `blocked` verdict, but on `open-access` — sandbox keys are sales-gated, not
-self-serve — which is independent of the now-resolved Stellar issue.)
+a `blocked` verdict, but on `open-access` (sandbox keys are sales-gated, not
+self-serve), which is independent of the now-resolved Stellar issue.)
 
 ## Tests
 
@@ -182,5 +182,5 @@ debug-logging contract (silent by default, logs request/response when
 ## Docs note
 
 The legacy portal `docs.manteca.dev` bot-blocks scrapers (403/429). Use
-`developers.manteca.dev` instead — every page is available as raw markdown
+`developers.manteca.dev` instead; every page is available as raw markdown
 (append `.md`), and `developers.manteca.dev/llms.txt` indexes them all.

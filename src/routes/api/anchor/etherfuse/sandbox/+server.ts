@@ -1,7 +1,7 @@
 /**
  * Etherfuse Sandbox endpoint.
  * POST: trigger sandbox-only operations.
- *   action: 'simulateFiatReceived' — body also includes `orderId`.
+ *   action: 'simulateFiatReceived' (body also includes `orderId`).
  */
 
 import { error } from '@sveltejs/kit';

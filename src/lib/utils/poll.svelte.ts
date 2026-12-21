@@ -49,7 +49,7 @@ export interface PollerOptions {
     /**
      * Called once per interval. Use `ctx.stop()` to halt early when a
      * terminal state is reached. Exceptions thrown here are caught and
-     * logged via `console.warn` — they do not stop the poller.
+     * logged via `console.warn`; they do not stop the poller.
      */
     onTick: (ctx: PollerTickContext) => void | Promise<void>;
 }

@@ -180,7 +180,7 @@
                 ← SeevCash
             </a>
 
-            <h1 class="mt-1 text-2xl font-semibold text-gray-900">SeevCash — On-Ramp</h1>
+            <h1 class="mt-1 text-2xl font-semibold text-gray-900">SeevCash: On-Ramp</h1>
             <p class="mt-1 text-sm text-gray-500">
                 Ghanaian cedis over mobile money to USDC on Stellar testnet.
             </p>
@@ -392,7 +392,7 @@
 
             {#if poller.timedOut}
                 <div class="mt-4 rounded-md bg-amber-50 p-4 text-sm text-amber-800">
-                    Still processing — check back later with the transaction id above.
+                    Still processing. Check back later with the transaction id above.
                 </div>
             {/if}
         </div>

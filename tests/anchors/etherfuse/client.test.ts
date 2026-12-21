@@ -497,7 +497,7 @@ describe('getQuote', () => {
         await client.getQuote({
             fromAsset: 'MXN',
             toAsset: 'CETES',
-            // Cast through unknown to bypass the string-only type guard — this
+            // Cast through unknown to bypass the string-only type guard; this
             // mirrors what happens at runtime when `<input type="number">`
             // assigns a number to a `string`-typed binding.
             sourceAmount: 500 as unknown as string,
@@ -685,7 +685,7 @@ describe('getOnRampOrder', () => {
                     status: 'completed',
                     statusPage: 'https://etherfuse.test/orders/order-spei',
                     // Returned on completed Stellar onramps to a new/trustline-less
-                    // wallet — the user signs this to claim their tokens.
+                    // wallet. The user signs this to claim their tokens.
                     stellarClaimableBalanceId: '00000000abc123',
                     stellarClaimTransaction: 'AAAAAgAAAACCLAIM_XDR===',
                 }),
@@ -1329,7 +1329,7 @@ describe('debug logging', () => {
         updatedAt: '2026-01-01T00:00:00Z',
     };
 
-    it('is silent by default — request bodies and responses never hit the console', async () => {
+    it('is silent by default: request bodies and responses never hit the console', async () => {
         const client = createClient();
         server.use(
             http.get(`${BASE_URL}/ramp/customer/cust-1`, () => HttpResponse.json(customerResponse)),

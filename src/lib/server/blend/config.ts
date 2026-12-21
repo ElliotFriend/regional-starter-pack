@@ -2,7 +2,7 @@
  * Blend pool maintenance configuration (server-side only).
  *
  * Reads the values the maintenance tasks need to build and submit Soroban
- * contract invocations with `@stellar/stellar-sdk` — no Blend SDK required.
+ * contract invocations with `@stellar/stellar-sdk`; no Blend SDK required.
  * These are runtime env vars (not `static` in `src/env.ts`), so the app still
  * builds locally when they aren't set; they live in the Vercel project's
  * environment variables in production. Unset ones arrive as ''.
@@ -39,7 +39,7 @@ export interface BlendMaintenanceConfig {
 /**
  * Read and validate the Blend maintenance config from the environment.
  *
- * @throws {Error} If any required variable is missing — surfaced in the cron
+ * @throws {Error} If any required variable is missing. It is surfaced in the cron
  *   response so a misconfigured deployment fails loudly rather than silently.
  */
 export function getBlendConfig(): BlendMaintenanceConfig {

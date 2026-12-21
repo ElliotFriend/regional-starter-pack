@@ -27,7 +27,7 @@
     import type { StellarNetwork } from '#lib/wallet/types.ts';
 
     // ------------------------------------------------------------------
-    // Region & asset (Chipper — region from ?region= query param)
+    // Region & asset (Chipper: region from ?region= query param)
     // ------------------------------------------------------------------
 
     const network = (PUBLIC_STELLAR_NETWORK || 'testnet') as StellarNetwork;
@@ -326,7 +326,7 @@
             >
                 {#if method?.limits}
                     <p class="mt-1 text-sm text-gray-500">
-                        Limits: {method.limits.min.toLocaleString()}–{method.limits.max.toLocaleString()}
+                        Limits: {method.limits.min.toLocaleString()}-{method.limits.max.toLocaleString()}
                         {market.currency}
                     </p>
                     {#if outOfRange}

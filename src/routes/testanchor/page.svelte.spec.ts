@@ -20,7 +20,7 @@ vi.mock('#lib/stores/wallet.svelte.ts', () => ({ walletStore: wallet }));
 const varial = vi.hoisted(() => ({ signWithVarial: vi.fn() }));
 vi.mock('#lib/wallet/varial.ts', () => varial);
 
-// Minimal mock of the testanchor playground client — just enough for
+// Minimal mock of the testanchor playground client: just enough for
 // the component to render without errors, plus a SEP-10 `authenticate`
 // the auth tests can drive. Transfers are not tested here. Cast through
 // `unknown` because the real TestAnchorPlaygroundClient has many additional

@@ -56,7 +56,7 @@
                 <p class="mt-3 text-gray-700">
                     Yield-bearing assets like stablebonds take this a step further by backing each
                     token with local government treasury instruments, which generates yield that can
-                    be passed on as lower conversion costs — often below 25 basis points.
+                    be passed on as lower conversion costs, often below 25 basis points.
                 </p>
                 <p class="mt-3 text-sm text-gray-500">
                     The result: cheaper, easier, and quicker access to on- and off-chain value for

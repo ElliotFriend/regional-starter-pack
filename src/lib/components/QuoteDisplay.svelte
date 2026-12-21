@@ -4,7 +4,7 @@
     import { calculateExpiresIn } from '#lib/utils/quote.ts';
 
     /**
-     * Structural shape for the quote display — accepts anything with these fields,
+     * Structural shape for the quote display. Accepts anything with these fields,
      * decoupled from any specific anchor's native quote type.
      */
     interface QuoteShape {

@@ -162,7 +162,7 @@ export interface Sep6WithdrawResponse {
  * pair so the ramp can be priced with a firm quote.
  *
  * `destination_asset` and `source_asset` are SEP-38 Asset Identification
- * Format strings and are sent **verbatim** — callers own the exact spelling,
+ * Format strings and are sent **verbatim**; callers own the exact spelling,
  * because anchors differ on what they accept.
  */
 export interface Sep6DepositExchangeRequest {
@@ -193,7 +193,7 @@ export interface Sep6DepositExchangeRequest {
 }
 
 /**
- * SEP-6 `withdraw-exchange` request — the reverse pair of
+ * SEP-6 `withdraw-exchange` request, the reverse pair of
  * {@link Sep6DepositExchangeRequest}. Asset identifiers are sent verbatim.
  */
 export interface Sep6WithdrawExchangeRequest {

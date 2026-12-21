@@ -67,7 +67,7 @@ export const REGIONS: Record<string, Region> = {
         currencySymbol: '$',
         flag: '🇨🇴',
         description:
-            "Colombia is rolling out Bre-B, the central bank's instant payment system. Manteca ramps Colombian pesos to USDC on Stellar over BRE-B, and Koywe ramps COP to USDC over PSE — both with competitive FX.",
+            "Colombia is rolling out Bre-B, the central bank's instant payment system. Manteca ramps Colombian pesos to USDC on Stellar over BRE-B, and Koywe ramps COP to USDC over PSE, both with competitive FX.",
         paymentRails: [PAYMENT_RAILS.breb, PAYMENT_RAILS.pse],
         anchors: ['manteca', 'koywe'],
     },
@@ -115,7 +115,7 @@ export const REGIONS: Record<string, Region> = {
         currencySymbol: '$',
         flag: '🧪',
         description:
-            'A synthetic region for the Stellar test anchor (testanchor.stellar.org). It exercises the full SEP integration surface — both the SEP-6 programmatic and SEP-24 interactive ramp flows — on the Stellar testnet, without real funds.',
+            'A synthetic region for the Stellar test anchor (testanchor.stellar.org). It exercises the full SEP integration surface (both the SEP-6 programmatic and SEP-24 interactive ramp flows) on the Stellar testnet, without real funds.',
         paymentRails: [PAYMENT_RAILS.bank],
         anchors: ['testanchor'],
     },

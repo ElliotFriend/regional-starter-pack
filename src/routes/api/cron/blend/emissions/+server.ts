@@ -3,7 +3,7 @@
  *
  * Triggered weekly by Vercel Cron (schedule in `vercel.json`). Vercel invokes
  * cron paths over GET and attaches `Authorization: Bearer <CRON_SECRET>`, which
- * we verify here — the URL is otherwise publicly reachable.
+ * we verify here, since the URL is otherwise publicly reachable.
  */
 
 import { error } from '@sveltejs/kit';

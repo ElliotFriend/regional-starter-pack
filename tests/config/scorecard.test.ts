@@ -126,7 +126,7 @@ describe('buildReadiness', () => {
         expect(sig('high-fidelity-sandbox')?.status).toBe('met');
         // Per-quote fee is discoverable on the synthetic (withdrawCost*, effectivePrice).
         expect(sig('fee-discoverability')?.status).toBe('met');
-        // Still blocked — but on open-access (sandbox keys sales-gated, no self-serve),
+        // Still blocked, but on open-access (sandbox keys sales-gated, no self-serve),
         // a failed REQUIRED signal independent of the Stellar sandbox issue.
         expect(byId.manteca.verdict).toBe('blocked');
         expect(byId.manteca.blockers.map((s) => s.id)).toContain('open-access');

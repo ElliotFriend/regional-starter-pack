@@ -1,9 +1,9 @@
 /**
  * Mexican identity/account number helpers: CURP, RFC, and CLABE.
  *
- * - CURP  — 18-char RENAPO population-registry key for an individual.
- * - RFC   — tax ID; the 13-char *persona física* (individual) form here.
- * - CLABE — 18-digit interbank account number (bank + branch + account + check).
+ * - CURP:  18-char RENAPO population-registry key for an individual.
+ * - RFC:   tax ID; the 13-char *persona física* (individual) form here.
+ * - CLABE: 18-digit interbank account number (bank + branch + account + check).
  *
  * Each type gets `…CheckDigit`/`…CheckChar`, `isValid…`, and `generate…`, mirroring
  * `cpf.ts` / `cuit.ts`. Generators produce structurally- and checksum-valid values
@@ -15,7 +15,7 @@
  */
 
 // =============================================================================
-// CURP — 18-char individual registry key
+// CURP: 18-char individual registry key
 // =============================================================================
 
 /*
@@ -32,7 +32,7 @@
 
 const CURP_DICT = '0123456789ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
 
-/** The 32 Mexican state codes plus `NE` (born abroad) used in CURP positions 12–13. */
+/** The 32 Mexican state codes plus `NE` (born abroad) used in CURP positions 12-13. */
 export const CURP_STATES = [
     'AS',
     'BC',
@@ -78,7 +78,7 @@ const CURP_RE = new RegExp(
         '[0-9A-Z]\\d$', // homoclave + check digit
 );
 
-/** Compute the RENAPO mod-10 check digit for the first 17 CURP chars (`0–9`). */
+/** Compute the RENAPO mod-10 check digit for the first 17 CURP chars (`0-9`). */
 export function curpCheckDigit(first17: string): number {
     let sum = 0;
     for (let i = 0; i < 17; i++) {
@@ -134,7 +134,7 @@ export function generateCurp(sex?: CurpSex): string {
 }
 
 // =============================================================================
-// RFC — 13-char persona física (individual) tax ID
+// RFC: 13-char persona física (individual) tax ID
 // =============================================================================
 
 /*
@@ -147,7 +147,7 @@ export function generateCurp(sex?: CurpSex): string {
 const RFC_DICT = '0123456789ABCDEFGHIJKLMN&OPQRSTUVWXYZ Ñ';
 const RFC_RE = /^[A-ZÑ&]{4}\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])[A-Z\d]{2}[A-Z\d]$/;
 
-/** Compute the SAT check character for the first 12 RFC chars (`'0'`–`'9'` or `'A'`). */
+/** Compute the SAT check character for the first 12 RFC chars (`'0'`-`'9'` or `'A'`). */
 export function rfcCheckChar(first12: string): string {
     let sum = 0;
     for (let i = 0; i < 12; i++) {
@@ -178,7 +178,7 @@ export function generateRfc(): string {
 }
 
 // =============================================================================
-// CLABE — 18-digit interbank account number
+// CLABE: 18-digit interbank account number
 // =============================================================================
 
 /*
@@ -189,7 +189,7 @@ export function generateRfc(): string {
 
 const CLABE_WEIGHTS = [3, 7, 1] as const;
 
-/** Compute the CLABE check digit for the first 17 digits (`0–9`). */
+/** Compute the CLABE check digit for the first 17 digits (`0-9`). */
 export function clabeCheckDigit(first17: string): number {
     let sum = 0;
     for (let i = 0; i < 17; i++) {

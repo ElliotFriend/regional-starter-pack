@@ -271,7 +271,7 @@
                 <div class="rounded-md bg-amber-50 p-4 text-sm text-amber-800">
                     <p class="font-medium">Still processing</p>
                     <p class="mt-1">
-                        The withdrawal hasn't completed yet. You can check back later — your
+                        The withdrawal hasn't completed yet. You can check back later; your
                         transaction id is above.
                     </p>
                 </div>

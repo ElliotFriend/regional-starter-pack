@@ -34,7 +34,7 @@ export interface Sep10Session {
      * otherwise run the handshake (which triggers a Varial signing popup).
      * Returns `undefined` if no wallet is connected.
      *
-     * MUST only be called from user-initiated handlers — never from `$effect`
+     * MUST only be called from user-initiated handlers, never from `$effect`
      * or a polling interval, because it may pop a Varial window.
      */
     ensure: (fetch: typeof globalThis.fetch) => Promise<string | undefined>;

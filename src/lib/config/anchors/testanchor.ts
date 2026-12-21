@@ -9,7 +9,7 @@ export const testanchor: AnchorProfile = {
     logo: '/anchor-logos/testanchor.png',
     referenceAnchor: true,
     scorecard: makeCriteria({
-        // Reference SEP test anchor (no-value testnet) — exempt from the
+        // Reference SEP test anchor (no-value testnet), exempt from the
         // commercial gate; the gold standard on the developer lens.
         'open-access': { status: 'met', note: 'No signup; open testnet' },
         'accurate-docs': { status: 'met', note: 'SEP standard + stellar.toml' },
@@ -33,7 +33,7 @@ export const testanchor: AnchorProfile = {
         {
             kind: 'note',
             title: 'Testnet-only reference anchor',
-            text: 'The test anchor issues no-value testnet assets (SRT and testnet USDC) and exists only for integration testing — it is not a curated production provider and does not offer locally denominated assets.',
+            text: 'The test anchor issues no-value testnet assets (SRT and testnet USDC) and exists only for integration testing; it is not a curated production provider and does not offer locally denominated assets.',
         },
         {
             kind: 'workaround',
@@ -57,7 +57,7 @@ export const testanchor: AnchorProfile = {
     },
     devOnboarding: [
         {
-            text: 'No signup required — the test anchor is open on Stellar testnet.',
+            text: 'No signup required; the test anchor is open on Stellar testnet.',
             link: 'https://testanchor.stellar.org/.well-known/stellar.toml',
         },
         {

@@ -34,7 +34,7 @@
     } from '#lib/anchors/koywe/index.ts';
 
     // ------------------------------------------------------------------
-    // Region & token derivation (Koywe — region from ?region= query param)
+    // Region & token derivation (Koywe: region from ?region= query param)
     // ------------------------------------------------------------------
 
     const network = (PUBLIC_STELLAR_NETWORK || 'testnet') as StellarNetwork;
@@ -666,7 +666,7 @@
                     validation error even for its own documented DNI↔CVU test pairs (e.g. DNI
                     <span class="font-mono">34770518</span> ↔ CVU
                     <span class="font-mono">0000242600000000009120</span>, which "Fill test data"
-                    uses). This is a known Koywe-side limitation — the off-ramp can't complete past
+                    uses). This is a known Koywe-side limitation: the off-ramp can't complete past
                     this step until it's resolved.
                 </p>
             {:else}

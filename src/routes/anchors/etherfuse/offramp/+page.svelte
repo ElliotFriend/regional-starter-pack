@@ -266,7 +266,7 @@
             payoutPoller.start();
         } catch (err) {
             error = err instanceof Error ? err.message : 'Failed to sign and submit burn';
-            // Allow retry — drop back to the XDR-arrived state.
+            // Allow retry: drop back to the XDR-arrived state.
             step = 'awaiting-xdr';
             if (!order?.burnTransaction) {
                 xdrPoller.start();
@@ -382,7 +382,7 @@
                 <h2 class="text-lg font-semibold text-gray-900">Complete identity verification</h2>
                 <p class="mt-1 text-sm text-gray-500">
                     Complete identity verification and register a bank account in Etherfuse's
-                    onboarding flow, which opens in a new tab. Return here when you're done — we'll
+                    onboarding flow, which opens in a new tab. Return here when you're done; we'll
                     detect approval automatically.
                 </p>
                 <div class="mt-4 rounded-md bg-gray-50 p-3 text-xs text-gray-600">
@@ -536,7 +536,7 @@
             <h2 class="text-lg font-semibold text-gray-900">Preparing burn transaction</h2>
             <p class="mt-1 text-sm text-gray-500">
                 Etherfuse is preparing the Stellar burn transaction. This usually takes a few
-                seconds — you'll be prompted to sign with Varial when it's ready.
+                seconds. You'll be prompted to sign with Varial when it's ready.
             </p>
             <div class="mt-4 flex items-center justify-center py-6">
                 <div

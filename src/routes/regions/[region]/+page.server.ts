@@ -8,7 +8,7 @@ import { error } from '@sveltejs/kit';
  *
  * Pure-config: returns the region definition, the curated anchor profiles that
  * serve it, and the honorable-mention providers. No runtime anchor client
- * lookup — the page itself reads token symbols straight from the profile's
+ * lookup; the page itself reads token symbols straight from the profile's
  * region capability.
  */
 export const load: PageServerLoad = ({ params }) => {

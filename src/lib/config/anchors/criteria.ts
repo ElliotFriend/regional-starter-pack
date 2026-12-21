@@ -1,7 +1,7 @@
 import type { CriterionDef, CriterionStatus, ScoredCriterion } from '#lib/config/anchors/types.ts';
 
 /**
- * Commercial lens — the curation / end-user-value bar. Fee + liquidity are
+ * Commercial lens: the curation / end-user-value bar. Fee + liquidity are
  * vetted elsewhere and are typically `unverified` in our data.
  */
 export const COMMERCIAL_CRITERIA: readonly CriterionDef[] = [
@@ -32,7 +32,7 @@ export const COMMERCIAL_CRITERIA: readonly CriterionDef[] = [
 ] as const;
 
 /**
- * Developer lens — buildability. Distilled from the developer-friction rubric;
+ * Developer lens: buildability. Distilled from the developer-friction rubric;
  * supplements (does not replace) the commercial bar.
  */
 export const DEVELOPER_CRITERIA: readonly CriterionDef[] = [
@@ -78,12 +78,12 @@ export const QUALITY_CRITERIA: readonly CriterionDef[] = [
  * Compute the advisory curation flag for a scorecard.
  *
  * - Commercial lens passes unless **two or more** criteria are `failed` (a
- *   single failure — typically the missing local asset — is tolerated).
+ *   single failure, typically the missing local asset, is tolerated).
  * - Developer lens passes unless **any** criterion is `failed`.
  * - `partial` / `unverified` never count against either lens.
  * - Reference anchors (`exempt`) are always curated.
  *
- * Advisory only — it does not move anchors between {@link ANCHORS} and
+ * Advisory only: it does not move anchors between {@link ANCHORS} and
  * {@link HONORABLE_MENTIONS}; placement stays a manual editorial decision.
  */
 export function curationStatus(

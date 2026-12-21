@@ -6,7 +6,7 @@
  * Depends only on `@stellar/stellar-sdk` for Stellar public-key validation; copy
  * `client.ts`, `types.ts`, and `index.ts` together into any TypeScript project.
  *
- * **Server-side only** — authenticates with a `clientId`/`secret` pair that must
+ * **Server-side only**: authenticates with a `clientId`/`secret` pair that must
  * never be exposed to the browser. Exchanges them for a 24h JWT (`POST /rest/auth`)
  * and caches one token per user email (plus an email-less "app" token for
  * catalogue/quote calls that aren't user-scoped). Email is optional on `/auth`;
@@ -273,7 +273,7 @@ export class KoyweClient {
      * country and correspond to the user's document number.
      *
      * @throws {KoyweError} On API failure (e.g. an unvalidated account number, or
-     *   `"this bank account is already registered"` — use {@link getBankAccounts}
+     *   `"this bank account is already registered"`; use {@link getBankAccounts}
      *   to recover the existing id).
      */
     async createBankAccount(args: CreateBankAccountArgs): Promise<KoyweBankAccount> {
@@ -479,8 +479,8 @@ export class KoyweClient {
      * Check whether a user's account can actually operate
      * (`GET /rest/accounts/{email}/check`).
      *
-     * This is Koywe's real verdict — `canOperate` plus the list of still-missing
-     * requirements — not an inference from whether a document was submitted.
+     * This is Koywe's real verdict (`canOperate` plus the list of still-missing
+     * requirements), not an inference from whether a document was submitted.
      * Prefer this over assuming "document present ⇒ approved": delegated-KYC
      * accounts can have a document on file yet still be unverified (e.g. pending
      * document uploads via `POST /upload-delegated-kyc-files`). A 404 (no
@@ -623,12 +623,12 @@ export class KoyweClient {
 
 /**
  * Resolve a ramp's transaction limits from a {@link KoyweClient.getTokenCurrencies}
- * catalogue (Koywe's `GET /rest/token-currencies` — the documented "currency
+ * catalogue (Koywe's `GET /rest/token-currencies`, the documented "currency
  * tokens" discovery step).
  *
  * Returns the `{ min, max }` figures for the `fiatCurrency` under the given
  * crypto `tokenSymbol` (default `"USDC Stellar"`), or `null` when the pair is
- * not offered — i.e. the token is absent, or the fiat is not listed under it.
+ * not offered (i.e. the token is absent, or the fiat is not listed under it).
  * `min`/`max` are omitted individually when the API did not provide them.
  */
 export function resolveFiatLimits(

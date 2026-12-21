@@ -25,7 +25,7 @@ export function getManteca(): MantecaClient {
             baseUrl: MANTECA_BASE_URL,
             usdcIssuer: PUBLIC_USDC_ISSUER,
             defaultExchange: 'BRAZIL',
-            // Request/response logging in local dev only — bodies carry PII.
+            // Request/response logging in local dev only; bodies carry PII.
             debug: dev,
         });
     }

@@ -2,7 +2,7 @@
  * Anchor Profile Configuration
  *
  * Defines anchor provider profiles and their regional capabilities.
- * The `AnchorProfile` type is the config-side representation — distinct from
+ * The `AnchorProfile` type is the config-side representation, distinct from
  * the runtime `Anchor` interface in `#lib/anchors/types.ts`.
  *
  * Runtime capability flags (`AnchorCapabilities`) and provider-intrinsic metadata

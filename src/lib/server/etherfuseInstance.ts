@@ -17,7 +17,7 @@ export function getEtherfuse(): EtherfuseClient {
         instance = new EtherfuseClient({
             apiKey: ETHERFUSE_API_KEY,
             baseUrl: ETHERFUSE_BASE_URL,
-            // Request/response logging in local dev only — bodies carry PII.
+            // Request/response logging in local dev only; bodies carry PII.
             debug: dev,
         });
     }

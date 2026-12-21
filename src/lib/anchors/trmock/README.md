@@ -1,6 +1,6 @@
 # TR Mock Anchor
 
-Client for `tr-mock-anchor.fly.dev` — a Turkish TRY↔USDC **mock** anchor on
+Client for `tr-mock-anchor.fly.dev`, a Turkish TRY↔USDC **mock** anchor on
 Stellar testnet, built by Kaan Kacar (`github.com/kaankacar/tr-mock-anchor`).
 
 It is not operated by BiLira and it moves no real money. The bank leg and KYC

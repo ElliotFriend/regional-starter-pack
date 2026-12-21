@@ -31,7 +31,7 @@
     } from '#lib/anchors/koywe/index.ts';
 
     // ------------------------------------------------------------------
-    // Region & token derivation (Koywe — region from ?region= query param)
+    // Region & token derivation (Koywe: region from ?region= query param)
     // ------------------------------------------------------------------
 
     const network = (PUBLIC_STELLAR_NETWORK || 'testnet') as StellarNetwork;
@@ -713,8 +713,8 @@
             >
                 {#if limits}
                     <p class="mt-1 text-sm text-gray-500">
-                        Koywe limits: min ${limits.min?.toLocaleString() ?? '—'} · max ${limits.max?.toLocaleString() ??
-                            '—'}
+                        Koywe limits: min ${limits.min?.toLocaleString() ?? '-'} · max ${limits.max?.toLocaleString() ??
+                            '-'}
                     </p>
                     {#if amountOutOfRange}
                         <p class="mt-1 text-sm text-red-600">
@@ -805,7 +805,7 @@
                 <div class="mt-4 rounded-md bg-gray-50 p-4 text-sm text-gray-600">
                     <p>
                         Complete your {fiatCurrency} payment in Koywe's hosted flow, which opens in a
-                        new tab. Return here when done — we'll detect delivery automatically.
+                        new tab. Return here when done; we'll detect delivery automatically.
                     </p>
                     <a
                         href={order.interactiveUrl}

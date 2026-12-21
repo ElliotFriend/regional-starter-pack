@@ -126,7 +126,7 @@
                 publicKey: walletStore.publicKey,
                 bankAccountId: customer.bankAccountId,
             });
-            // Immediately check status — a returning user (409 recovery) may
+            // Immediately check status: a returning user (409 recovery) may
             // already be approved.
             await refreshKycStatus();
             kycPoller.start();
@@ -352,7 +352,7 @@
                 <h2 class="text-lg font-semibold text-gray-900">Complete identity verification</h2>
                 <p class="mt-1 text-sm text-gray-500">
                     Complete identity verification and register a bank account in Etherfuse's
-                    onboarding flow, which opens in a new tab. Return here when you're done — we'll
+                    onboarding flow, which opens in a new tab. Return here when you're done; we'll
                     detect approval automatically.
                 </p>
                 <div class="mt-4 rounded-md bg-gray-50 p-3 text-xs text-gray-600">
@@ -404,8 +404,8 @@
                     <ul class="mt-4 space-y-2">
                         {#each bankAccounts as account (account.id)}
                             <li class="rounded-md border border-gray-200 p-3 text-sm">
-                                <span class="font-medium uppercase">{account.rail}</span>
-                                — <span class="font-mono">{account.accountIdentifier}</span>
+                                <span class="font-medium uppercase">{account.rail}</span>:
+                                <span class="font-mono">{account.accountIdentifier}</span>
                                 {#if account.accountHolderName}
                                     · {account.accountHolderName}
                                 {/if}
@@ -555,7 +555,7 @@
                 delivered to your wallet once Etherfuse confirms receipt.
             </div>
 
-            <!-- Sandbox helper — Etherfuse is sandbox-only in this app. -->
+            <!-- Sandbox helper: Etherfuse is sandbox-only in this app. -->
             <div class="mt-6 rounded-lg border border-amber-300 bg-amber-100 p-4">
                 <p class="text-sm font-medium text-amber-800">Sandbox Mode</p>
                 <p class="mt-1 text-xs text-amber-700">

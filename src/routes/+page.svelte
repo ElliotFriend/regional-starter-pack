@@ -59,7 +59,7 @@
             <div class="place-content-center rounded-lg bg-gray-50 p-4">
                 <h2 class="font-semibold text-gray-900">What We Look For</h2>
                 <p class="mt-2 text-gray-600">
-                    Not every anchor is the same. We curate against two lenses — a <strong>
+                    Not every anchor is the same. We curate against two lenses: a <strong>
                         commercial
                     </strong>
                     bar (does it deliver real local value to end-users) and a

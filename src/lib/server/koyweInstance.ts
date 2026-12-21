@@ -25,7 +25,7 @@ export function getKoywe(): KoyweClient {
             secret: KOYWE_SECRET,
             baseUrl: KOYWE_BASE_URL,
             usdcIssuer: PUBLIC_USDC_ISSUER,
-            // Request/response logging in local dev only — bodies carry PII.
+            // Request/response logging in local dev only; bodies carry PII.
             debug: dev,
         });
     }

@@ -51,7 +51,7 @@ const USER_RESPONSE = {
 };
 
 // Shape mirrors the live sandbox ramp-on response (PIX deposit): no scalar
-// depositAddress — the PIX QR lives under details.depositAddresses.PIX, and the
+// depositAddress; the PIX QR lives under details.depositAddresses.PIX, and the
 // fee/amount fields live on details, not in a separate quote.
 const RAMP_ON_RESPONSE = {
     id: '67859d6471d5a50fd3592381',
@@ -323,7 +323,7 @@ describe('MantecaClient', () => {
     describe('getPrice', () => {
         it('GETs /crypto/v2/prices/direct/{ticker} and reads the nested effectivePrice', async () => {
             // Live wire nests the fee-inclusive price under `effectivePrice`
-            // (plus `price`/`spread` objects) — there are NO flat effectiveBuy/Sell.
+            // (plus `price`/`spread` objects); there are NO flat effectiveBuy/Sell.
             server.use(
                 http.get(`${BASE_URL}/crypto/v2/prices/direct/USDC_BRL`, ({ request }) => {
                     expectAuth(request);
@@ -365,7 +365,7 @@ describe('MantecaClient', () => {
     describe('getQuote', () => {
         // The crypto price endpoint already carries the ramp economics: the
         // user transacts at the EFFECTIVE price (spread/fee included). There is
-        // no separate fee call — the broker fee endpoint is a different product.
+        // no separate fee call; the broker fee endpoint is a different product.
         it('quotes the on-ramp off the effective buy price and derives the spread', async () => {
             server.use(
                 http.get(`${BASE_URL}/crypto/v2/prices/direct/USDC_BRL`, () =>
@@ -636,7 +636,7 @@ describe('MantecaClient', () => {
             expect(synthetic.status).toBe('STARTING');
             expect(synthetic.isTerminal).toBe(false);
             // QR deposit instructions live under depositAddresses.<RAIL> (PIX
-            // here), surfaced generically as details.depositQr — not a scalar.
+            // here), surfaced generically as details.depositQr, not a scalar.
             expect(synthetic.details.depositQr?.code).toBe(
                 '00020126580014br.gov.bcb.pix0136afc6a1303e314550af0d2eb2063044275A',
             );
@@ -1070,7 +1070,7 @@ describe('MantecaClient', () => {
     });
 
     describe('debug logging', () => {
-        it('is silent by default — requests and responses never hit the console', async () => {
+        it('is silent by default: requests and responses never hit the console', async () => {
             server.use(
                 http.get(`${BASE_URL}/crypto/v2/prices/direct/USDC_BRL`, () =>
                     HttpResponse.json({

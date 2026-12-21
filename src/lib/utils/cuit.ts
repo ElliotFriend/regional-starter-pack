@@ -1,7 +1,7 @@
 /**
  * Argentine CUIT/CUIL helpers.
  *
- * A CUIT is 11 digits — `XX-XXXXXXXX-Y`: a 2-digit type prefix (20/23/24 male,
+ * A CUIT is 11 digits, `XX-XXXXXXXX-Y`: a 2-digit type prefix (20/23/24 male,
  * 27 female for individuals; 30/33/34 for companies), an 8-digit number
  * (typically the DNI), and a modulo-11 check digit `Y`.
  *
@@ -17,14 +17,14 @@ export type CuitPrefix = 20 | 23 | 24 | 27;
 const INDIVIDUAL_PREFIXES: CuitPrefix[] = [20, 23, 24, 27];
 
 /**
- * Compute the CUIT check digit for the first 10 digits. Returns `0–9`, or `10`
+ * Compute the CUIT check digit for the first 10 digits. Returns `0-9`, or `10`
  * to signal an unissued combination (the caller should reject/retry).
  */
 export function cuitCheckDigit(first10: string): number {
     const sum = WEIGHTS.reduce((acc, w, i) => acc + Number(first10[i]) * w, 0);
     const v = 11 - (sum % 11);
     if (v === 11) return 0;
-    return v; // may be 10 (invalid) — left to the caller
+    return v; // may be 10 (invalid); left to the caller
 }
 
 /** `true` if `value` (with or without `-`/`.` separators) is a valid CUIT. */

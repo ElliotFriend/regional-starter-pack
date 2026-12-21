@@ -2,10 +2,10 @@
  * Developer-readiness view over the anchor scorecards.
  *
  * Reframes the two-lens `scorecard` data (see `anchors.ts`) around a single
- * question: *can a developer build on this anchor today?* Self-updating —
- * derived entirely from `ANCHORS` + `HONORABLE_MENTIONS` — and deliberately
+ * question: *can a developer build on this anchor today?* Self-updating
+ * (derived entirely from `ANCHORS` + `HONORABLE_MENTIONS`) and deliberately
  * omits the commercial fee/liquidity criteria (tracked separately), catalogue
- * metadata (regions/tokens/rails/links — noise for a readiness read), and the
+ * metadata (regions/tokens/rails/links, noise for a readiness read), and the
  * curated/honorable framing.
  *
  * Pure / framework-agnostic: no SvelteKit imports.
@@ -41,10 +41,10 @@ export interface ReadinessSignal {
 export interface ReadinessEntry {
     id: string;
     name: string;
-    /** Region/market ids the anchor serves — the join key for market-organized consumers. */
+    /** Region/market ids the anchor serves; the join key for market-organized consumers. */
     regions: string[];
     /**
-     * `true` for a candidate anchor still under active evaluation — its scores
+     * `true` for a candidate anchor still under active evaluation; its scores
      * are preliminary. Consumers should label these "under evaluation".
      */
     vetting: boolean;
@@ -52,11 +52,11 @@ export interface ReadinessEntry {
     verdict: ReadinessVerdict;
     /** The 6 buildability signals, required-first. */
     signals: ReadinessSignal[];
-    /** Failed required signals — the reasons a verdict is `blocked`. */
+    /** Failed required signals: the reasons a verdict is `blocked`. */
     blockers: ReadinessSignal[];
     /** Other not-met signals (friction failures + any partial/unverified). */
     caveats: ReadinessSignal[];
-    /** Locally denominated asset — informational only, never part of the verdict. */
+    /** Locally denominated asset: informational only, never part of the verdict. */
     localAsset: { status: CriterionStatus; note?: string };
 }
 
@@ -182,11 +182,11 @@ export function toMarkdown(entries: ReadinessEntry[]): string {
             ' makes it `partial`; all signals met is `ready`. **Local asset** is shown for' +
             ' reference only and does not affect the verdict.',
         '',
-        ...SIGNALS.map((s) => `- **${s.shortLabel}** _(${s.severity})_ — ${s.label}`),
+        ...SIGNALS.map((s) => `- **${s.shortLabel}** _(${s.severity})_: ${s.label}`),
         '',
         'Status: ✓ met · ~ partial · ✕ failed · ? unverified',
         '',
-        'Rows marked **†** are candidates **under active evaluation** — their scores are' +
+        'Rows marked **†** are candidates **under active evaluation**; their scores are' +
             ' preliminary, hand-authored from investigation notes rather than a verified' +
             ' live integration.',
         '',
@@ -213,9 +213,9 @@ export function toMarkdown(entries: ReadinessEntry[]): string {
 
     out.push('', '## Details', '');
     for (const e of entries) {
-        out.push(`### ${e.name}${e.vetting ? ' † (under evaluation)' : ''} — ${e.verdict}`);
+        out.push(`### ${e.name}${e.vetting ? ' † (under evaluation)' : ''}: ${e.verdict}`);
         const line = (s: ReadinessSignal, kind: string) =>
-            `- ${MD_SYMBOL[s.status]} **${s.label}** (${kind})${s.note ? ` — ${s.note}` : ''}`;
+            `- ${MD_SYMBOL[s.status]} **${s.label}** (${kind})${s.note ? `: ${s.note}` : ''}`;
         if (e.blockers.length === 0 && e.caveats.length === 0) {
             out.push('All buildability signals met.');
         } else {

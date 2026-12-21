@@ -5,10 +5,10 @@
  * returned by {@link MantecaClient}) and the raw HTTP API shapes (the
  * request/response bodies of the Manteca v2 REST API) that the client maps
  * between. Copy this file alongside `client.ts` and `index.ts` into any
- * TypeScript project — the only cross-anchor dependency is `@stellar/stellar-sdk`.
+ * TypeScript project; the only cross-anchor dependency is `@stellar/stellar-sdk`.
  *
  * Shapes were captured from Manteca's published API reference
- * (https://developers.manteca.dev, markdown mirror + `llms.txt` index) — NOT yet
+ * (https://developers.manteca.dev, markdown mirror + `llms.txt` index), NOT yet
  * verified against a live sandbox. Fields awaiting live confirmation are called
  * out with `TODO` in `client.ts`. Manteca authenticates with a single static
  * `md-api-key` header; production is `https://api.manteca.dev`, sandbox is
@@ -39,7 +39,7 @@ export interface MantecaConfig {
      */
     defaultExchange?: MantecaExchange;
     /**
-     * Log requests, responses, and errors to the console. Off by default —
+     * Log requests, responses, and errors to the console. Off by default:
      * request bodies include PII (onboarding identity, legal IDs, PIX keys). The
      * API key is never logged either way.
      */
@@ -120,7 +120,7 @@ export type MantecaSyntheticType =
     | 'COLLECT'
     | 'DISBURSE';
 
-/** Terminal synthetic statuses — stop polling once one is reached. */
+/** Terminal synthetic statuses: stop polling once one is reached. */
 export const MANTECA_TERMINAL_SYNTHETIC_STATUSES: readonly MantecaSyntheticStatus[] = [
     'COMPLETED',
     'CANCELLED',
@@ -191,9 +191,9 @@ export interface MantecaPrice {
     buy: string;
     /** Nominal price to sell the asset. */
     sell: string;
-    /** Fee/spread-inclusive buy price — what an on-ramp user pays. */
+    /** Fee/spread-inclusive buy price: what an on-ramp user pays. */
     effectiveBuy: string;
-    /** Fee/spread-inclusive sell price — what an off-ramp user receives. */
+    /** Fee/spread-inclusive sell price: what an off-ramp user receives. */
     effectiveSell: string;
     /** ISO timestamp the price was quoted. */
     timestamp: string;
@@ -262,7 +262,7 @@ export interface MantecaSyntheticDetails {
     /** Per-network deposit addresses, when the API returns the keyed form. */
     depositAddresses?: Partial<Record<string, unknown>>;
     /**
-     * QR on-ramp deposit instruction — the first `depositAddresses` entry that
+     * QR on-ramp deposit instruction: the first `depositAddresses` entry that
      * carries a `code`+`url` (PIX in Brazil, BRE-B in Colombia).
      */
     depositQr?: MantecaQrDeposit;
@@ -358,7 +358,7 @@ export interface CreateUserArgs {
 /**
  * Args for {@link MantecaClient.submitOnboarding} (the canonical create-user
  * call, `POST /crypto/v2/onboarding-actions/initial`; supports incremental
- * updates — only provided fields are stored).
+ * updates: only provided fields are stored).
  *
  * `personalData` is required. In Brazil the CPF fills most of it; a user with
  * `name`, `surname`, `phoneNumber`, `nationality`, and `address.street` reaches
@@ -368,7 +368,7 @@ export interface CreateUserArgs {
  */
 export interface SubmitOnboardingArgs {
     email: string;
-    /** National tax ID — CPF in Brazil, CUIT in Argentina. */
+    /** National tax ID: CPF in Brazil, CUIT in Argentina. */
     legalId: string;
     exchange?: MantecaExchange;
     legalIdType?: 'NATIONAL_ID' | 'FOREIGN_ID' | 'TAX_ID' | 'PPT';
@@ -444,7 +444,7 @@ export interface CreateRampOffArgs {
     /** Fiat to receive, e.g. `BRL`. */
     against: string;
     /**
-     * Fiat payout destination — a PIX key (Brazil), CBU/CVU/alias (Argentina),
+     * Fiat payout destination: a PIX key (Brazil), CBU/CVU/alias (Argentina),
      * or a bank account number (Colombia, with `network`/`bankCode`/`accountType`).
      */
     destinationAddress: string;
@@ -470,7 +470,7 @@ export interface UploadIdentityImageArgs {
     /** Any valid id for the user (numberId / id / externalId). */
     userAnyId: string;
     side: 'FRONT' | 'BACK';
-    /** File name (the extension matters — e.g. `dni.jpg`). */
+    /** File name (the extension matters, e.g. `dni.jpg`). */
     fileName: string;
     /** The image bytes (a browser `File`/`Blob`, or raw bytes server-side). */
     file: Blob | ArrayBuffer | Uint8Array;

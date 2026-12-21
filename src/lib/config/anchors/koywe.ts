@@ -5,7 +5,7 @@ export const koywe: AnchorProfile = {
     id: 'koywe',
     name: 'Koywe',
     description:
-        'Koywe is a Latin American crypto-finance infrastructure provider offering fiat on/off ramps between local currencies and stablecoins. It ramps Argentine pesos (ARS), Mexican pesos (MXN), and Colombian pesos (COP) to USDC on Stellar via local rails — CVU/QR in Argentina, SPEI in Mexico, and PSE in Colombia.',
+        'Koywe is a Latin American crypto-finance infrastructure provider offering fiat on/off ramps between local currencies and stablecoins. It ramps Argentine pesos (ARS), Mexican pesos (MXN), and Colombian pesos (COP) to USDC on Stellar via local rails: CVU/QR in Argentina, SPEI in Mexico, and PSE in Colombia.',
     logo: '/anchor-logos/koywe.png',
     scorecard: makeCriteria({
         'local-asset': {
@@ -43,7 +43,7 @@ export const koywe: AnchorProfile = {
         {
             kind: 'note',
             title: 'Chile, Peru, and Brazil are not wired',
-            text: "Regional coverage wired here: Argentina (CVU/QR), Mexico (SPEI), Colombia (PSE) — all to USDC on Stellar. Chile (CLP) and Peru (PEN) are also supported by Koywe but not yet wired into this app. Brazil (BRL) on-ramps via PIX, but its off-ramp is not in Koywe's bank-account currency enum, so Brazil is intentionally excluded for now.",
+            text: "Regional coverage wired here: Argentina (CVU/QR), Mexico (SPEI), Colombia (PSE), all to USDC on Stellar. Chile (CLP) and Peru (PEN) are also supported by Koywe but not yet wired into this app. Brazil (BRL) on-ramps via PIX, but its off-ramp is not in Koywe's bank-account currency enum, so Brazil is intentionally excluded for now.",
         },
         {
             kind: 'note',
@@ -58,7 +58,7 @@ export const koywe: AnchorProfile = {
         {
             kind: 'workaround',
             title: 'Hosted KYC widget is unconfirmed',
-            text: 'The hosted KYC widget URL endpoint is unconfirmed in the sandbox — the client surfaces a clear "not implemented" state until it is wired up. Complete KYC for the test user via the Koywe dashboard.',
+            text: 'The hosted KYC widget URL endpoint is unconfirmed in the sandbox; the client surfaces a clear "not implemented" state until it is wired up. Complete KYC for the test user via the Koywe dashboard.',
         },
         {
             kind: 'workaround',

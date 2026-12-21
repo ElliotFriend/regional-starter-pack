@@ -147,7 +147,7 @@
         ) {
             stop();
         } else if (updated.status === 'pending_customer_info_update') {
-            // Need more KYC mid-flow — bring user back to KYC step
+            // Need more KYC mid-flow: bring user back to KYC step
             stop();
             step = 'kyc';
             await checkKyc();
@@ -339,7 +339,7 @@
 
             {#if poller.timedOut}
                 <div class="mt-4 rounded-md bg-amber-50 p-4 text-sm text-amber-800">
-                    Still processing — check back later with the transaction id above.
+                    Still processing. Check back later with the transaction id above.
                 </div>
             {/if}
         </div>

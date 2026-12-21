@@ -1,9 +1,9 @@
 /**
- * Test Anchor — SEP-compliant ramp client.
+ * Test Anchor: SEP-compliant ramp client.
  *
  * A focused wrapper around the SEP modules (`../sep`) for talking to the
  * Stellar test anchor (testanchor.stellar.org). Returns SEP-shaped responses
- * directly — there's no adaptation layer because testanchor IS SEP. Copy this
+ * directly; there's no adaptation layer because testanchor IS SEP. Copy this
  * file alongside `../sep/*` into any TypeScript project.
  *
  * **Browser-safe.** The test anchor holds no secrets (auth is SEP-10, signed by the

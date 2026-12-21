@@ -37,14 +37,14 @@ export const PAYMENT_RAILS: Record<string, PaymentRail> = {
         id: 'fast',
         name: 'FAST',
         description:
-            "Fonların Anlık ve Sürekli Transferi — Türkiye's instant interbank transfer system, alongside the older EFT and same-bank Havale transfers.",
+            "Fonların Anlık ve Sürekli Transferi: Türkiye's instant interbank transfer system, alongside the older EFT and same-bank Havale transfers.",
         type: 'bank_transfer',
     },
     wirear: {
         id: 'wirear',
         name: 'CVU Transfer',
         description:
-            "Argentine immediate bank transfer to a CVU (Clave Virtual Uniforme) — Koywe's WIREAR rail.",
+            "Argentine immediate bank transfer to a CVU (Clave Virtual Uniforme), Koywe's WIREAR rail.",
         type: 'bank_transfer',
     },
     qri: {
@@ -58,7 +58,7 @@ export const PAYMENT_RAILS: Record<string, PaymentRail> = {
         id: 'cvu',
         name: 'CVU / CBU / alias',
         description:
-            'Argentine immediate bank transfer addressed by CVU, CBU, or alias — Manteca’s ARS rail.',
+            'Argentine immediate bank transfer addressed by CVU, CBU, or alias, Manteca’s ARS rail.',
         type: 'bank_transfer',
     },
     breb: {
@@ -72,7 +72,7 @@ export const PAYMENT_RAILS: Record<string, PaymentRail> = {
         id: 'pse',
         name: 'PSE',
         description:
-            "Pagos Seguros en Línea — Colombia's bank-debit rail for real-time COP transfers from a bank account.",
+            "Pagos Seguros en Línea: Colombia's bank-debit rail for real-time COP transfers from a bank account.",
         type: 'bank_transfer',
     },
     'mobile-money': {

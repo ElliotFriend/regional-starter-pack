@@ -6,7 +6,7 @@
  * SvelteKit's load/component context for SSR support.
  *
  * Koywe authenticates server-side with a `clientId`/`secret` pair (never exposed
- * to the browser), so these wrappers carry no bearer token — the proxy routes
+ * to the browser), so these wrappers carry no bearer token; the proxy routes
  * attach it via the server-side singleton.
  */
 

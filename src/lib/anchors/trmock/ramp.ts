@@ -1,5 +1,5 @@
 /**
- * TR Mock Anchor — SEP-compliant ramp client.
+ * TR Mock Anchor: SEP-compliant ramp client.
  *
  * A focused wrapper around the SEP modules (`../sep`) for talking to Kaan
  * Kacar's Turkish TRY↔USDC mock anchor (tr-mock-anchor.fly.dev). The anchor
@@ -119,7 +119,7 @@ function withRequestLogging(baseFetch: typeof fetch): typeof fetch {
         const method = (init?.method ?? 'GET').toUpperCase();
         const url =
             typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-        // URL and status only — never headers or bodies, which carry the JWT.
+        // URL and status only, never headers or bodies, which carry the JWT.
         console.log(`[TRMock] ${method} ${url}`);
         try {
             const response = await baseFetch(input, init);
@@ -237,7 +237,7 @@ export class TrMockRampClient {
     }
 
     // =========================================================================
-    // SEP-12 KYC (simulated — the anchor auto-accepts every customer)
+    // SEP-12 KYC (simulated: the anchor auto-accepts every customer)
     // =========================================================================
 
     async getCustomer(

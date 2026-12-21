@@ -3,7 +3,7 @@
  *
  * The flow pages read `?region=` and derive everything (currency, rail labels,
  * legal-ID field, payout destination label, and the Manteca `exchange`/`country`
- * to pass through) from this one table — mirroring the Etherfuse region pattern.
+ * to pass through) from this one table, mirroring the Etherfuse region pattern.
  *
  * Brazil is the default region. All three regions have been exercised against
  * the sandbox (see docs/manteca-multiregion-plan.md).

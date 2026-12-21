@@ -206,7 +206,7 @@
                 ← SeevCash
             </a>
 
-            <h1 class="mt-1 text-2xl font-semibold text-gray-900">SeevCash — Off-Ramp</h1>
+            <h1 class="mt-1 text-2xl font-semibold text-gray-900">SeevCash: Off-Ramp</h1>
             <p class="mt-1 text-sm text-gray-500">
                 USDC on Stellar testnet to Ghanaian cedis over mobile money.
             </p>
@@ -387,7 +387,7 @@
                 Memo ({withdrawal.memo_type}): <CopyableField value={withdrawal.memo ?? ''} mono />
             </p>
             <p class="mt-1 text-xs text-gray-500">
-                The memo is how the anchor identifies your incoming payment — it must be attached to
+                The memo is how the anchor identifies your incoming payment; it must be attached to
                 the transaction exactly as shown. The transaction you'll sign already includes it.
             </p>
 
@@ -458,7 +458,7 @@
             </div>
             {#if poller.timedOut}
                 <div class="mt-4 rounded-md bg-amber-50 p-4 text-sm text-amber-800">
-                    Still processing — check back later with the transaction id above.
+                    Still processing. Check back later with the transaction id above.
                 </div>
             {/if}
         </div>

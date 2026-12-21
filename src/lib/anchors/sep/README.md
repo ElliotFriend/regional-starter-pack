@@ -8,15 +8,15 @@ For these modules composed into anchor clients, see [`seevcash/ramp.ts`](../seev
 
 ## Modules
 
-| Module  | Protocol                                      | Description                                                                                                               |
-| ------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `sep1`  | [SEP-1](https://stellar.org/protocol/sep-1)   | Stellar.toml discovery — fetch and parse an anchor's `stellar.toml` to find endpoints, signing keys, and supported assets |
-| `sep10` | [SEP-10](https://stellar.org/protocol/sep-10) | Web authentication — obtain a JWT token by signing a challenge transaction                                                |
-| `sep6`  | [SEP-6](https://stellar.org/protocol/sep-6)   | Programmatic deposit/withdrawal — initiate transfers without a hosted UI                                                  |
-| `sep12` | [SEP-12](https://stellar.org/protocol/sep-12) | KYC/customer management — submit and query customer verification data                                                     |
-| `sep24` | [SEP-24](https://stellar.org/protocol/sep-24) | Interactive deposit/withdrawal — get a URL to the anchor's hosted transfer UI                                             |
-| `sep31` | [SEP-31](https://stellar.org/protocol/sep-31) | Cross-border payments — send payments to a recipient via an anchor                                                        |
-| `sep38` | [SEP-38](https://stellar.org/protocol/sep-38) | Anchor RFQ (quotes) — get indicative prices and request firm quotes                                                       |
+| Module  | Protocol                                      | Description                                                                                                              |
+| ------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `sep1`  | [SEP-1](https://stellar.org/protocol/sep-1)   | Stellar.toml discovery: fetch and parse an anchor's `stellar.toml` to find endpoints, signing keys, and supported assets |
+| `sep10` | [SEP-10](https://stellar.org/protocol/sep-10) | Web authentication: obtain a JWT token by signing a challenge transaction                                                |
+| `sep6`  | [SEP-6](https://stellar.org/protocol/sep-6)   | Programmatic deposit/withdrawal: initiate transfers without a hosted UI                                                  |
+| `sep12` | [SEP-12](https://stellar.org/protocol/sep-12) | KYC/customer management: submit and query customer verification data                                                     |
+| `sep24` | [SEP-24](https://stellar.org/protocol/sep-24) | Interactive deposit/withdrawal: get a URL to the anchor's hosted transfer UI                                             |
+| `sep31` | [SEP-31](https://stellar.org/protocol/sep-31) | Cross-border payments: send payments to a recipient via an anchor                                                        |
+| `sep38` | [SEP-38](https://stellar.org/protocol/sep-38) | Anchor RFQ (quotes): get indicative prices and request firm quotes                                                       |
 
 ## Usage
 
@@ -69,7 +69,7 @@ const token = await sep10.authenticate(
         homeDomain: 'testanchor.stellar.org',
     },
     userPublicKey,
-    // signer function — e.g., from Varial, Albedo, or a Keypair
+    // signer function, e.g., from Varial, Albedo, or a Keypair
     async (xdr, networkPassphrase) => {
         return await varial.signTransaction(xdr, { networkPassphrase });
     },
@@ -129,7 +129,7 @@ const tx = await sep24.pollTransaction(sep24Server, token, response.id, {
 });
 ```
 
-Withdrawals work the same way — the anchor's UI collects bank details:
+Withdrawals work the same way: the anchor's UI collects bank details:
 
 ```typescript
 const response = await sep24.withdraw(sep24Server, token, {
@@ -152,7 +152,7 @@ const sep6Server = sep1.getSep6Endpoint(toml)!;
 // Check supported assets and fields
 const info = await sep6.getInfo(sep6Server);
 
-// Initiate a deposit — returns payment instructions (e.g., bank wire details)
+// Initiate a deposit: returns payment instructions (e.g., bank wire details)
 const deposit = await sep6.deposit(sep6Server, token, {
     asset_code: 'USDC',
     account: userPublicKey,
@@ -161,7 +161,7 @@ const deposit = await sep6.deposit(sep6Server, token, {
 });
 // deposit.how, deposit.instructions, deposit.eta, etc.
 
-// Initiate a withdrawal — returns the Stellar account to send funds to
+// Initiate a withdrawal: returns the Stellar account to send funds to
 const withdrawal = await sep6.withdraw(sep6Server, token, {
     asset_code: 'USDC',
     funding_method: 'bank_account', // SEP-6 param (replaces the deprecated `type`)
@@ -174,7 +174,7 @@ const withdrawal = await sep6.withdraw(sep6Server, token, {
 // Check transaction status
 const tx = await sep6.getTransaction(sep6Server, token, deposit.id!);
 sep6.isComplete(tx.status); // false
-sep6.isPendingUser(tx.status); // true — user needs to send fiat
+sep6.isPendingUser(tx.status); // true: user needs to send fiat
 sep6.getStatusDescription(tx.status); // 'Waiting for you to initiate the transfer'
 
 // List recent transactions
@@ -223,7 +223,7 @@ const result = await sep12.putCustomer(kycServer, token, {
     birth_date: '1990-01-15',
     address_country_code: 'US',
 });
-// result.id — the customer ID
+// result.id is the customer ID
 
 // File uploads (binary fields) are also supported via multipart/form-data
 await sep12.putCustomer(kycServer, token, {
@@ -260,8 +260,8 @@ const tx = await sep31.postTransaction(sep31Server, token, {
         transaction: { receiver_routing_number: '123456', receiver_account_number: '789' },
     },
 });
-// tx.stellar_account_id — send the Stellar payment here
-// tx.stellar_memo, tx.stellar_memo_type — include this memo
+// tx.stellar_account_id: send the Stellar payment here
+// tx.stellar_memo, tx.stellar_memo_type: include this memo
 
 // If the anchor needs more info, update the transaction
 if (sep31.needsTransactionInfo(tx.status)) {
@@ -306,8 +306,8 @@ const quote = await sep38.postQuote(quoteServer, token, {
     sell_amount: '100',
     context: 'sep6',
 });
-// quote.id — use this in a SEP-6 or SEP-31 transaction
-// quote.expires_at — the rate is guaranteed until this time
+// quote.id: use this in a SEP-6 or SEP-31 transaction
+// quote.expires_at: the rate is guaranteed until this time
 
 // Retrieve an existing quote
 const existing = await sep38.getQuote(quoteServer, token, quote.id);

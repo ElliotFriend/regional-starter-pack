@@ -28,7 +28,7 @@
                     <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-gray-600">
                         {#each profile.integrationFlow.onRamp as step, i (i)}
                             <li>
-                                <span class="font-medium text-gray-700">{step.title}</span> — {step.description}
+                                <span class="font-medium text-gray-700">{step.title}</span>: {step.description}
                             </li>
                         {/each}
                     </ol>
@@ -38,7 +38,7 @@
                     <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-gray-600">
                         {#each profile.integrationFlow.offRamp as step, i (i)}
                             <li>
-                                <span class="font-medium text-gray-700">{step.title}</span> — {step.description}
+                                <span class="font-medium text-gray-700">{step.title}</span>: {step.description}
                             </li>
                         {/each}
                     </ol>

@@ -21,7 +21,7 @@
             What We Look For
         </h2>
         <p class="mt-2 text-sm text-gray-600">
-            We curate against two lenses — a commercial bar (real local value for end-users) and a
+            We curate against two lenses: a commercial bar (real local value for end-users) and a
             developer bar (can you actually build on it).
         </p>
         <div class="mt-4 grid gap-4 sm:grid-cols-2">

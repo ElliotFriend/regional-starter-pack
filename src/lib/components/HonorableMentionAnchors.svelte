@@ -69,8 +69,8 @@
             <div class=" grid md:grid-cols-2">
                 <div>
                     <p class="p-2 text-sm text-gray-600">
-                        We evaluate providers against two lenses — a commercial bar (real local
-                        value for end-users) and a developer bar (can you actually build on it):
+                        We evaluate providers against two lenses: a commercial bar (real local value
+                        for end-users) and a developer bar (can you actually build on it):
                     </p>
                     <div class="mt-2">
                         <h4 class="text-xs font-semibold tracking-wide text-gray-500 uppercase">

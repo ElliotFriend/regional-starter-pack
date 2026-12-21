@@ -327,7 +327,7 @@ describe('SEP-6 programmatic ramps', () => {
         expect(withdrawal.id).toBe('wd-1');
         expect(withdrawal.account_id).toBe(destinationKey);
         // The signable XDR is a base64-encoded TransactionEnvelope; non-empty
-        // is enough to assert XDR construction happened — we don't decode it
+        // is enough to assert XDR construction happened. We don't decode it
         // here because that just retests the Stellar SDK.
         expect(typeof withdrawal.signableXdr).toBe('string');
         expect(withdrawal.signableXdr!.length).toBeGreaterThan(0);
@@ -606,7 +606,7 @@ describe('SEP-24 interactive ramps', () => {
 
 describe('debug logging', () => {
     // toml() resolves via the SDK's StellarToml.Resolver, which has its own
-    // HTTP client — only calls routed through `fetchFn` (e.g. SEP-10) log.
+    // HTTP client; only calls routed through `fetchFn` (e.g. SEP-10) log.
     function mockChallenge(): void {
         server.use(
             http.get(AUTH, () =>
@@ -618,7 +618,7 @@ describe('debug logging', () => {
         );
     }
 
-    it('is silent by default — request URLs never hit the console', async () => {
+    it('is silent by default: request URLs never hit the console', async () => {
         const client = createClient();
         mockToml();
         mockChallenge();

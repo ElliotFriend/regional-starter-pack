@@ -33,7 +33,7 @@ describe('getPaymentRail', () => {
         expect(rail!.id).toBe('qri');
     });
 
-    it('returns CVU rail (Argentina — Manteca CVU/CBU/alias)', () => {
+    it('returns CVU rail (Argentina, Manteca CVU/CBU/alias)', () => {
         const rail = getPaymentRail('cvu');
         expect(rail).toBeDefined();
         expect(rail!.id).toBe('cvu');

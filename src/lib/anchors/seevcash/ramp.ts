@@ -1,5 +1,5 @@
 /**
- * SeevCash — SEP-compliant ramp client.
+ * SeevCash: SEP-compliant ramp client.
  *
  * A focused wrapper around the SEP modules (`../sep`) for SeevCash's Ghana
  * anchor, which bridges USDC on Stellar with GHS over mobile money (MTN,
@@ -124,7 +124,7 @@ function withRequestLogging(baseFetch: typeof fetch): typeof fetch {
         const method = (init?.method ?? 'GET').toUpperCase();
         const url =
             typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-        // URL and status only — never headers or bodies, which carry the JWT.
+        // URL and status only, never headers or bodies, which carry the JWT.
         console.log(`[SeevCash] ${method} ${url}`);
         try {
             const response = await baseFetch(input, init);
@@ -251,7 +251,7 @@ export class SeevcashRampClient {
 
     /**
      * Submit SEP-9 KYC fields. The anchor stores (and reports `ACCEPTED` for)
-     * any key it is sent, recognised or not — use SEP-9 names such as
+     * any key it is sent, recognised or not, so use SEP-9 names such as
      * `birth_date` (its docs say `date_of_birth`, which it does not
      * recognise). `mobile_money_number` / `mobile_money_provider` set the
      * collection and payout wallet for SEP-6.

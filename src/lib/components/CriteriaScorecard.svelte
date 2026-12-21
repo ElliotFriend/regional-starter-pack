@@ -8,11 +8,11 @@
      * Knows nothing about any specific anchor.
      *
      * Two modes:
-     *   compact (default) — short labels, no notes; for dense listing / region pages.
-     *   detailed          — full labels plus optional muted note; for an anchor's own page.
+     *   compact (default): short labels, no notes; for dense listing / region pages.
+     *   detailed:          full labels plus optional muted note; for an anchor's own page.
      *
      * Status → display: a Lucide icon coloured via Tailwind `text-*` (the icons
-     * use `currentColor`, so they stay legible on a light background — unlike the
+     * use `currentColor`, so they stay legible on a light background, unlike the
      * fixed-colour emoji they replaced).
      *   met        CircleCheck         green
      *   partial    CircleDashed        amber

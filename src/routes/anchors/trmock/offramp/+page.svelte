@@ -35,7 +35,7 @@
     // No SEP-12 step here, unlike the on-ramp. Verified against the live anchor
     // 2026-09-15: a fresh account that never created a customer still gets a 200
     // from /sep6/withdraw-exchange. GET /sep12/customer returns NEEDS_INFO, but
-    // it is advisory — the anchor gates neither ramp on KYC.
+    // it is advisory; the anchor gates neither ramp on KYC.
     const PROVIDER = 'trmock';
     const network: StellarNetwork = 'testnet';
     const stellarAsset = getStellarAsset('USDC', PUBLIC_USDC_ISSUER);
@@ -70,7 +70,7 @@
         submitChallenge: (_fetch, signedXdr) => anchor.submitChallenge(signedXdr),
     });
 
-    // Stop polling if the user navigates away mid-withdrawal — parity with
+    // Stop polling if the user navigates away mid-withdrawal, for parity with
     // the testanchor reference page.
     onMount(() => () => poller.stop());
 
@@ -175,7 +175,7 @@
             </a>
 
             <div class="flex items-center gap-2">
-                <h1 class="mt-1 text-2xl font-semibold text-gray-900">TR Mock Anchor — Off-Ramp</h1>
+                <h1 class="mt-1 text-2xl font-semibold text-gray-900">TR Mock Anchor: Off-Ramp</h1>
                 <span
                     class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800"
                 >
@@ -259,7 +259,7 @@
                 Memo ({withdrawal.memo_type}): <CopyableField value={withdrawal.memo ?? ''} mono />
             </p>
             <p class="mt-1 text-xs text-gray-500">
-                The memo is how the anchor identifies your incoming payment — it must be attached to
+                The memo is how the anchor identifies your incoming payment; it must be attached to
                 the transaction exactly as shown. The signed transaction below already includes it.
             </p>
 
@@ -330,7 +330,7 @@
             </div>
             {#if poller.timedOut}
                 <div class="mt-4 rounded-md bg-amber-50 p-4 text-sm text-amber-800">
-                    Still processing — check back later with the order id above.
+                    Still processing. Check back later with the order id above.
                 </div>
             {/if}
         </div>

@@ -5,7 +5,7 @@
  * returned by {@link KoyweClient}) and the raw HTTP API shapes (the
  * request/response bodies of the Koywe crypto REST API) that the client maps
  * between. Copy this file alongside `client.ts` and `index.ts` into any
- * TypeScript project — the only cross-anchor dependency is `@stellar/stellar-sdk`.
+ * TypeScript project; the only cross-anchor dependency is `@stellar/stellar-sdk`.
  *
  * Shapes were captured against the Koywe sandbox (`https://api-sandbox.koywe.com`,
  * docs at https://docs-crypto.koywe.com). Fields/paths still awaiting live
@@ -43,7 +43,7 @@ export interface KoyweConfig {
      */
     usdcIssuer: string;
     /**
-     * Log requests, responses, and errors to the console. Off by default —
+     * Log requests, responses, and errors to the console. Off by default:
      * request bodies include PII (delegated-KYC identity, bank accounts). The
      * integration secret and JWTs are never logged either way.
      */
@@ -89,11 +89,11 @@ export interface KoyweTokenInfo {
 }
 
 // ---------------------------------------------------------------------------
-// Client surface — output types
+// Client surface: output types
 // ---------------------------------------------------------------------------
 
 /**
- * Account operability check (`GET /rest/accounts/{email}/check`) — Koywe's real
+ * Account operability check (`GET /rest/accounts/{email}/check`): Koywe's real
  * verdict on whether an account is verified enough to transact, plus what's
  * still missing. This replaces inferring "approved" from the mere presence of a
  * submitted document, which only ever meant "KYC submitted", not "KYC passed".
@@ -142,9 +142,9 @@ export interface KoyweQuote {
     id: string;
     /** Ramp direction. */
     ramp: 'onramp' | 'offramp';
-    /** Source asset display code — fiat for on-ramp, `"USDC"` for off-ramp. */
+    /** Source asset display code: fiat for on-ramp, `"USDC"` for off-ramp. */
     sourceAsset: string;
-    /** Target asset display code — `"USDC"` for on-ramp, fiat for off-ramp. */
+    /** Target asset display code: `"USDC"` for on-ramp, fiat for off-ramp. */
     targetAsset: string;
     /** Amount in the source asset. */
     sourceAmount: string;
@@ -225,13 +225,13 @@ export interface KoyweOffRampOrder {
 /**
  * A registered bank account (off-ramp payout destination).
  *
- * Off-ramp orders reference a bank account by its {@link id} — that `id` is what
+ * Off-ramp orders reference a bank account by its {@link id}; that `id` is what
  * {@link CreateOffRampOrderArgs.bankAccountId} carries into the order's
  * `destinationAddress`. Register a CVU/account number with
  * {@link KoyweClient.createBankAccount} to obtain one.
  */
 export interface KoyweBankAccount {
-    /** Koywe bank-account id (`_id`) — passed as an off-ramp order's `destinationAddress`. */
+    /** Koywe bank-account id (`_id`), passed as an off-ramp order's `destinationAddress`. */
     id: string;
     /** The local account number (e.g. an Argentine CVU). */
     accountNumber: string;
@@ -249,7 +249,7 @@ export interface KoyweBankAccount {
 /**
  * Order lifecycle timestamps from Koywe (`Order.dates`). Each stamp is set as
  * the order advances; a `null` field marks a stage not yet reached. These
- * pinpoint where an order stalls — e.g. `paymentDate` set but `executionDate`
+ * pinpoint where an order stalls, e.g. `paymentDate` set but `executionDate`
  * null means the fiat was received but the crypto-delivery leg never ran.
  */
 export interface KoyweOrderDates {
@@ -288,14 +288,14 @@ export interface KoyweOrder {
     statusDetails?: string | null;
     /**
      * True once Koywe has stopped retrying the delivery leg
-     * (`dates.expiredByRetriesDate` is set) — a terminal failure even while the
+     * (`dates.expiredByRetriesDate` is set), a terminal failure even while the
      * raw {@link status} still reads `EXECUTING`/`PENDING`.
      */
     isDeliveryExpired: boolean;
 }
 
 // ---------------------------------------------------------------------------
-// Client surface — input args
+// Client surface: input args
 // ---------------------------------------------------------------------------
 
 /** Args for {@link KoyweClient.getQuote}. */
@@ -323,7 +323,7 @@ export interface CreateOnRampOrderArgs {
     /**
      * URL Koywe returns the user to after the hosted payment step (Khipu/QRI).
      * When omitted, Koywe defaults to its own hosted interface. The hosted pay
-     * page (`providedAction`) is returned either way — this only controls where
+     * page (`providedAction`) is returned either way; this only controls where
      * the user lands afterward.
      */
     callbackUrl?: string;
@@ -349,7 +349,7 @@ export interface CreateOffRampOrderArgs {
 }
 
 /**
- * Args for {@link KoyweClient.createBankAccount} — registers an off-ramp payout
+ * Args for {@link KoyweClient.createBankAccount}: registers an off-ramp payout
  * account.
  *
  * The `accountNumber` must be one of Koywe's validated test accounts for the
@@ -366,7 +366,7 @@ export interface CreateBankAccountArgs {
     currencySymbol: string;
     /** ISO-3 country code (e.g. `"ARG"`). */
     countryCode: string;
-    /** National document number — required when the user is not KYC'd. */
+    /** National document number, required when the user is not KYC'd. */
     documentNumber?: string;
     /** Provider/bank code, when the rail requires one. */
     bankCode?: string;
@@ -385,7 +385,7 @@ export interface GetBankAccountsArgs {
 }
 
 /**
- * Args for {@link KoyweClient.createAccount} — the delegated-KYC registration.
+ * Args for {@link KoyweClient.createAccount}: the delegated-KYC registration.
  *
  * This is the "submit KYC" step: the integrator collects the end-user's identity
  * details and POSTs them to Koywe (`POST /rest/accounts`), which then performs

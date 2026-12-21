@@ -59,7 +59,7 @@
         onTick: pollTransaction,
     });
 
-    // Stop polling if the user navigates away mid-deposit — parity with the
+    // Stop polling if the user navigates away mid-deposit, for parity with the
     // testanchor reference page.
     onMount(() => () => poller.stop());
 
@@ -93,7 +93,7 @@
 
     function fillTestData() {
         // The anchor's SEP-12 takes SEP-9 snake_case fields and auto-approves
-        // every customer — there is no way to force NEEDS_INFO or REJECTED.
+        // every customer; there is no way to force NEEDS_INFO or REJECTED.
         kycFields = {
             first_name: 'Ada',
             last_name: 'Yilmaz',
@@ -153,7 +153,7 @@
         error = null;
         try {
             const token = sep10.cached();
-            if (!token) throw new Error('Session expired — reconnect your wallet');
+            if (!token) throw new Error('Session expired. Reconnect your wallet');
             await anchor.simulateBankTransfer(token, deposit.id, amount);
         } catch (err) {
             error = err instanceof Error ? err.message : 'Failed to simulate the bank transfer';
@@ -205,7 +205,7 @@
             </a>
 
             <div class="flex items-center gap-2">
-                <h1 class="mt-1 text-2xl font-semibold text-gray-900">TR Mock Anchor — On-Ramp</h1>
+                <h1 class="mt-1 text-2xl font-semibold text-gray-900">TR Mock Anchor: On-Ramp</h1>
                 <span
                     class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800"
                 >
@@ -390,7 +390,7 @@
 
             {#if poller.timedOut}
                 <div class="mt-4 rounded-md bg-amber-50 p-4 text-sm text-amber-800">
-                    Still processing — check back later with the transaction id above.
+                    Still processing. Check back later with the transaction id above.
                 </div>
             {/if}
         </div>

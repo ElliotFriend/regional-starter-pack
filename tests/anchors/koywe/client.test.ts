@@ -14,7 +14,7 @@ const WIREAR_ID = '655bf1159b9b8df1604fe982';
 
 /**
  * Build a client. Email is now optional (per-user operations take it as an
- * argument), so the default client carries no baked-in identity — mirroring the
+ * argument), so the default client carries no baked-in identity, mirroring the
  * server singleton.
  */
 function createClient(email?: string) {
@@ -168,7 +168,7 @@ describe('getTokenCurrencies', () => {
 });
 
 // ---------------------------------------------------------------------------
-// resolveFiatLimits (pure helper — validate pair + read min/max)
+// resolveFiatLimits (pure helper: validate pair + read min/max)
 // ---------------------------------------------------------------------------
 
 describe('resolveFiatLimits', () => {
@@ -240,7 +240,7 @@ describe('getPaymentProviders', () => {
         expect(byName.WIREAR.rail).toBe('wirear');
         expect(byName['QRI-AR'].label).toBe('QR transfer');
         expect(byName['QRI-AR'].rail).toBe('qri');
-        // Khipu is surfaced (the furthest-progressing rail in sandbox — it
+        // Khipu is surfaced (the furthest-progressing rail in sandbox; it
         // confirms fiat, though no rail actually reaches DELIVERED there) but
         // has no shared local rail id.
         expect(byName.KHIPU.label).toBe('Khipu');
@@ -364,7 +364,7 @@ describe('createOnRampOrder', () => {
         const auth = mockAuth();
         server.use(
             http.post(`${BASE_URL}/rest/orders`, async ({ request }) => {
-                // The order auths with — and is linked to — the per-user email.
+                // The order auths with (and is linked to) the per-user email.
                 expect(request.headers.get('authorization')).toBe('Bearer tok-1');
                 const body = (await request.json()) as Record<string, unknown>;
                 expect(body.quoteId).toBe('quote-123');
@@ -579,7 +579,7 @@ describe('createBankAccount', () => {
         let received: Record<string, unknown> | undefined;
         server.use(
             http.post(`${BASE_URL}/rest/bank-accounts`, async ({ request }) => {
-                // Registration is user-scoped — auths with the per-user token.
+                // Registration is user-scoped: it auths with the per-user token.
                 expect(request.headers.get('authorization')).toBe('Bearer tok-1');
                 received = (await request.json()) as Record<string, unknown>;
                 return HttpResponse.json({
@@ -796,7 +796,7 @@ describe('getOrder', () => {
         );
         const order = await client.getOrder('o-expired');
         // A stamped expiredByRetriesDate is terminal even though the raw status
-        // is still EXECUTING — the page polls on this to stop and warn.
+        // is still EXECUTING; the page polls on this to stop and warn.
         expect(order!.dates?.expiredByRetriesDate).toBe('2026-06-18T16:00:00.000Z');
         expect(order!.isDeliveryExpired).toBe(true);
     });
@@ -872,7 +872,7 @@ describe('checkAccount', () => {
 });
 
 // ---------------------------------------------------------------------------
-// checkAccount — requires an email (arg or config fallback)
+// checkAccount: requires an email (arg or config fallback)
 // ---------------------------------------------------------------------------
 
 describe('checkAccount (no email)', () => {
@@ -898,7 +898,7 @@ describe('checkAccount (no email)', () => {
 });
 
 // ---------------------------------------------------------------------------
-// createAccount — delegated-KYC registration (POST /rest/accounts)
+// createAccount: delegated-KYC registration (POST /rest/accounts)
 // ---------------------------------------------------------------------------
 
 describe('createAccount', () => {
@@ -1008,7 +1008,7 @@ describe('debug logging', () => {
         });
     }
 
-    it('is silent by default — requests and responses never hit the console', async () => {
+    it('is silent by default: requests and responses never hit the console', async () => {
         const client = createClient();
         mockAuth();
         mockProviders();

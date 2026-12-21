@@ -7,7 +7,7 @@
  * Stellar public-key validation; copy `client.ts`, `types.ts`, and `index.ts`
  * together into any TypeScript project.
  *
- * **Server-side only** — authenticates with a single static API key sent in the
+ * **Server-side only**: authenticates with a single static API key sent in the
  * `md-api-key` header, which must never be exposed to the browser. There is no
  * token exchange and no OAuth (per Manteca's auth docs: "one header, every
  * request"). A single client serves many end-users; per-user operations take a
@@ -127,7 +127,7 @@ export class MantecaClient {
      * Create an end-user (`POST /crypto/v2/users`). The user starts in `CREATED`
      * / `ONBOARDING` and must finish onboarding to become `ACTIVE`. Manteca
      * assigns a per-user crypto deposit address per network (including Stellar)
-     * on creation — see {@link MantecaUser.stellarAddress}.
+     * on creation; see {@link MantecaUser.stellarAddress}.
      *
      * @throws {MantecaError} On API failure (e.g. `USER_EXISTS_EMAIL`).
      */
@@ -186,7 +186,7 @@ export class MantecaClient {
     /**
      * Submit (or incrementally update) onboarding identity data
      * (`POST /crypto/v2/onboarding-actions/initial`). Supports incremental
-     * updates — only provided fields are stored. In Brazil, supplying `legalId`
+     * updates: only provided fields are stored. In Brazil, supplying `legalId`
      * (CPF) auto-populates personal data, so the minimal Brazil call is email +
      * legalId.
      *
@@ -206,7 +206,7 @@ export class MantecaClient {
                 type: args.type ?? 'INDIVIDUAL',
                 ...(args.externalId ? { externalId: args.externalId } : {}),
                 ...(args.sessionId ? { sessionId: args.sessionId } : {}),
-                // personalData is a nested object per the create-user recipe —
+                // personalData is a nested object per the create-user recipe,
                 // NOT spread to the top level.
                 ...(args.personalData ? { personalData: args.personalData } : {}),
                 ...(args.banking ? { banking: args.banking } : {}),
@@ -236,7 +236,7 @@ export class MantecaClient {
      * Submit or update an existing user's `personalData`
      * (`POST /crypto/v2/onboarding-actions/define-personal-data`). Use this to
      * fill the fields reported by {@link getMissingPersonalData} for a user who
-     * already exists — `submitOnboarding` would 409 on the duplicate email/CPF.
+     * already exists; `submitOnboarding` would 409 on the duplicate email/CPF.
      * Only the provided fields are stored. Returns nothing (204).
      *
      * @throws {MantecaError} On API failure.
@@ -330,7 +330,7 @@ export class MantecaClient {
 
     /**
      * Compose a normalized conversion quote from the crypto price. Manteca has no
-     * single ramp "quote" endpoint and no crypto fee endpoint — the spread/fee is
+     * single ramp "quote" endpoint and no crypto fee endpoint; the spread/fee is
      * already baked into the price's `effectiveBuy`/`effectiveSell`. On-ramp
      * (user buys crypto) transacts at the effective buy; off-ramp at the
      * effective sell. The ticker is `{asset}_{against}`.
@@ -373,7 +373,7 @@ export class MantecaClient {
      * orchestrated operation (`POST /crypto/v2/synthetics/ramp-on`).
      *
      * The returned synthetic carries the fiat deposit instructions the user must
-     * fund (`details.depositAddress` / `details.depositAlias` — a PIX
+     * fund (`details.depositAddress` / `details.depositAlias`, a PIX
      * key/alias in Brazil). Poll {@link getSynthetic} until `isTerminal`.
      *
      * @throws {MantecaError} If `stellarAddress` is missing/invalid, or on API failure.
@@ -468,8 +468,8 @@ export class MantecaClient {
     // =========================================================================
 
     /**
-     * Resolve and validate a withdraw destination — a PIX key (Brazil), CBU/CVU/
-     * alias (Argentina), or account (Colombia) — returning the recipient name and
+     * Resolve and validate a withdraw destination: a PIX key (Brazil), CBU/CVU/
+     * alias (Argentina), or account (Colombia). Returns the recipient name and
      * masked legal ID (`GET /crypto/v2/info/withdraw-destination/{destination}`).
      *
      * A `400` (e.g. `WITHDRAW_DESTINATION`) is treated as an invalid-but-handled
@@ -641,7 +641,7 @@ function mapUser(raw: MantecaUserResponse): MantecaUser {
 function mapSynthetic(response: MantecaSyntheticResponse): MantecaSynthetic {
     const details = response.details ?? {};
     // On-ramp QR deposit (PIX in BR, BRE-B in CO): the first per-network entry
-    // that carries a code+url. (AR uses a scalar bank address instead — see
+    // that carries a code+url. (AR uses a scalar bank address instead; see
     // depositAddress below.)
     const qrEntry = Object.values(details.depositAddresses ?? {}).find(
         (e): e is { code: string; url: string; expiresAt?: string } =>

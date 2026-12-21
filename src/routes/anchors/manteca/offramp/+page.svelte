@@ -37,7 +37,7 @@
     } from '#lib/anchors/manteca/index.ts';
 
     // ------------------------------------------------------------------
-    // Region & token derivation (Manteca — BR/AR/CO, USDC on Stellar → fiat)
+    // Region & token derivation (Manteca: BR/AR/CO, USDC on Stellar → fiat)
     // ------------------------------------------------------------------
 
     const network = (PUBLIC_STELLAR_NETWORK || 'testnet') as StellarNetwork;
@@ -82,7 +82,7 @@
     let idBack = $state<File | null>(null);
     let selfie = $state<File | null>(null);
 
-    // Payout destination — a single key (BR/AR) or a structured bank account (CO).
+    // Payout destination: a single key (BR/AR) or a structured bank account (CO).
     let pixKey = $state('');
     let destination = $state<MantecaWithdrawDestination | null>(null);
     // Colombia structured destination (BANK_TRANSFER).
@@ -112,7 +112,7 @@
     const emailValid = $derived(email.trim().length > 0 && email.includes('@'));
 
     // "Completing" mode: resuming a user that already has identity on file and a
-    // known set of still-missing fields — show/require only those (submit via
+    // known set of still-missing fields: show/require only those (submit via
     // define-personal-data). Otherwise it's a fresh create (full form).
     const completing = $derived(missingPersonalData.length > 0);
 
@@ -189,7 +189,7 @@
                 user = existing;
                 step = 'destination';
             } else if (existing.onboarding?.['IDENTITY_DECLARATION']?.status === 'COMPLETED') {
-                // Identity is on file — resume where they left off.
+                // Identity is on file; resume where they left off.
                 user = existing;
                 missingPersonalData = await manteca.getMissingPersonalData(
                     fetch,
@@ -202,7 +202,7 @@
             } else {
                 // A user exists for this email but has no identity/CPF on file (a bare
                 // account). Manteca won't let us attach identity to an existing email,
-                // so it can't be completed — surface that instead of looping.
+                // so it can't be completed, so surface that instead of looping.
                 error =
                     'An incomplete account already exists for this email (no identity on file). Use a different email to onboard in the sandbox.';
             }
@@ -241,11 +241,11 @@
                 ...(street.trim() ? { address: { street } } : {}),
             };
             if (user) {
-                // Completing an existing user — submit only personalData (a fresh
+                // Completing an existing user: submit only personalData (a fresh
                 // submitOnboarding would 409 on the duplicate email/CPF).
                 await manteca.definePersonalData(fetch, user.numberId, personalData);
             } else {
-                // Fresh create — submitOnboarding creates the user AND runs KYC.
+                // Fresh create: submitOnboarding creates the user AND runs KYC.
                 try {
                     user = await manteca.submitOnboarding(fetch, {
                         email,
@@ -254,7 +254,7 @@
                         personalData,
                     });
                 } catch (err) {
-                    // Already exists (dup email or CPF, 409) — recover and continue.
+                    // Already exists (dup email or CPF, 409): recover and continue.
                     if (err instanceof manteca.MantecaApiError && err.statusCode === 409) {
                         user =
                             (await manteca.findUser(fetch, { legalId: cpf })) ??
@@ -341,7 +341,7 @@
             let staleFailed = uploaded
                 .filter((t) => user?.onboarding?.[t.key]?.status === 'FAILED')
                 .map((t) => t.key);
-            // Verification is async — poll until the user can operate.
+            // Verification is async; poll until the user can operate.
             for (let i = 0; i < 15; i++) {
                 await new Promise((r) => setTimeout(r, 4000));
                 const u = await manteca.getUser(fetch, user.numberId);
@@ -484,7 +484,7 @@
                       }
                     : { destinationAddress: pixKey.trim() }),
             });
-            // Pick the STELLAR deposit address specifically — the `depositAddress`
+            // Pick the STELLAR deposit address specifically. The `depositAddress`
             // scalar is the EVM address; the per-network map holds the Stellar
             // (muxed M…) address the USDC must be sent to.
             const stellarEntry = synthetic.details.depositAddresses?.STELLAR as
@@ -540,7 +540,7 @@
             step = 'complete';
             stop();
         }
-        // `updated.retrying`: a stage errored but Manteca is retrying it — keep
+        // `updated.retrying`: a stage errored but Manteca is retrying it, so keep
         // polling; the step view shows a non-fatal notice.
     }
 
@@ -644,7 +644,8 @@
                     <h2 class="text-lg font-semibold text-gray-900">Identity verification</h2>
                     <p class="mt-1 text-sm text-gray-500">
                         Enter your {fr.legalIdLabel} and personal details. Manteca auto-populates some
-                        fields (name, birth date, work) from the {fr.legalIdLabel} — the rest is required.
+                        fields (name, birth date, work) from the {fr.legalIdLabel}; the rest is
+                        required.
                     </p>
                 </div>
                 <button
@@ -831,7 +832,7 @@
                 {/if}
 
                 <label class="mt-4 block">
-                    <span class="text-sm font-medium text-gray-700">Document — front</span>
+                    <span class="text-sm font-medium text-gray-700">Document (front)</span>
                     <input
                         type="file"
                         accept="image/*"
@@ -842,7 +843,7 @@
 
                 <label class="mt-4 block">
                     <span class="text-sm font-medium text-gray-700">
-                        Document — back (optional)
+                        Document (back, optional)
                     </span>
                     <input
                         type="file"

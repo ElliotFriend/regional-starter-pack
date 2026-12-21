@@ -402,7 +402,7 @@ describe('simulateBankTransfer', () => {
 
 describe('debug logging', () => {
     // toml() resolves via the SDK's StellarToml.Resolver, which has its own
-    // HTTP client — only calls routed through `fetchFn` (e.g. SEP-10) log.
+    // HTTP client; only calls routed through `fetchFn` (e.g. SEP-10) log.
     function mockChallenge(): void {
         server.use(
             http.get(AUTH, () =>
@@ -414,7 +414,7 @@ describe('debug logging', () => {
         );
     }
 
-    it('is silent by default — request URLs never hit the console', async () => {
+    it('is silent by default: request URLs never hit the console', async () => {
         const client = createClient();
         mockToml();
         mockChallenge();

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 // Mock env + the blend maintenance logic so the route tests exercise only the
-// auth gating and response shaping — no network, no real transactions.
+// auth gating and response shaping: no network, no real transactions.
 const env = vi.hoisted(() => ({ CRON_SECRET: '' }));
 vi.mock('$app/env/private', () => env);
 vi.mock('#lib/server/blend/oracle.ts', () => ({ updateOracle: vi.fn() }));

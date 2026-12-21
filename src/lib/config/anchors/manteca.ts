@@ -96,7 +96,7 @@ export const manteca: AnchorProfile = {
         {
             kind: 'note',
             title: 'Liquidity depth is unverified',
-            text: 'Liquidity depth is unverified — no public volume figures, though the July 2025 Bybit partnership suggests meaningful scale.',
+            text: 'Liquidity depth is unverified: no public volume figures, though the July 2025 Bybit partnership suggests meaningful scale.',
         },
     ],
     regions: {
@@ -128,7 +128,7 @@ export const manteca: AnchorProfile = {
             link: 'https://developers.manteca.dev/docs/authentication',
         },
         {
-            text: 'Authenticate every request with the static `md-api-key` header — no OAuth, no token refresh.',
+            text: 'Authenticate every request with the static `md-api-key` header; no OAuth, no token refresh.',
         },
         {
             text: 'Onboard end-users programmatically via POST /crypto/v2/onboarding-actions/initial with a nested personalData object. In Brazil, name, surname, phoneNumber, nationality, and address.street are enough; the CPF fills the rest. Use the missing-personal-data endpoint to check what is pending, then poll the user until ACTIVE.',

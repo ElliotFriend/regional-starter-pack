@@ -30,9 +30,9 @@ export interface IntegrationFlow {
 
 /**
  * How a known issue affects someone building against the anchor:
- *   blocker    — a flow or feature doesn't work and there's no way around it yet
- *   workaround — broken or surprising, but the app or a documented step routes around it
- *   note       — a caveat or limitation worth knowing; nothing is broken
+ *   blocker:    a flow or feature doesn't work and there's no way around it yet
+ *   workaround: broken or surprising, but the app or a documented step routes around it
+ *   note:       a caveat or limitation worth knowing; nothing is broken
  */
 export type KnownIssueKind = 'blocker' | 'workaround' | 'note';
 
@@ -57,13 +57,13 @@ export interface AnchorProfile {
     /** Two-lens criteria scores. Omitted for anchors not yet scored. */
     scorecard?: ScoredCriterion[];
     /**
-     * Reference/test anchor (no-value testnet) — exempt from the commercial
+     * Reference/test anchor (no-value testnet), exempt from the commercial
      * gate when computing {@link curationStatus}.
      */
     referenceAnchor?: boolean;
     /**
-     * The integration behind this entry is a stand-in — a mock built by a third
-     * party to model an anchor that has not shipped — rather than a real
+     * The integration behind this entry is a stand-in (a mock built by a third
+     * party to model an anchor that has not shipped) rather than a real
      * provider. Renders a "Sandbox stand-in" badge. Distinct from
      * {@link referenceAnchor}, which only means "not a production provider".
      */
@@ -79,9 +79,9 @@ export type Lens = 'commercial' | 'developer';
 /** A lens-tagged criterion definition. */
 export interface CriterionDef {
     id: string;
-    /** Full label — used in the detailed scorecard on an anchor's own page. */
+    /** Full label, used in the detailed scorecard on an anchor's own page. */
     label: string;
-    /** Brief label — used in the compact scorecard on listing / region pages. */
+    /** Brief label, used in the compact scorecard on listing / region pages. */
     shortLabel: string;
     lens: Lens;
 }
@@ -102,7 +102,7 @@ export interface HonorableMention {
     regions: string[];
     scorecard: ScoredCriterion[];
     /**
-     * `true` for a branch/candidate anchor we are still actively evaluating —
+     * `true` for a branch/candidate anchor we are still actively evaluating;
      * its scorecard is hand-authored from preliminary investigation notes, not
      * a verified live integration. Consumers should label these "under
      * evaluation".

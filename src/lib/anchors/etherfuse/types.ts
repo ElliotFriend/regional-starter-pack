@@ -5,7 +5,7 @@
  * returned by {@link EtherfuseClient}) and the raw HTTP API shapes (the
  * request/response bodies of the Etherfuse REST API) that the client maps
  * between. Copy this file alongside `client.ts` and `index.ts` into any
- * TypeScript project — there are no cross-anchor dependencies.
+ * TypeScript project; there are no cross-anchor dependencies.
  */
 
 // ---------------------------------------------------------------------------
@@ -22,7 +22,7 @@ export interface EtherfuseConfig {
     defaultBlockchain?: string;
     /**
      * Log requests, responses, and recovery events to the console. Off by
-     * default — request bodies include PII (email, KYC identity). The API key
+     * default: request bodies include PII (email, KYC identity). The API key
      * is never logged either way.
      */
     debug?: boolean;
@@ -69,7 +69,7 @@ export interface EtherfuseTokenInfo {
 export type EtherfuseRail = 'spei' | 'pix';
 
 // ---------------------------------------------------------------------------
-// Client surface — output types
+// Client surface: output types
 // ---------------------------------------------------------------------------
 
 /** Etherfuse KYC status values. */
@@ -111,9 +111,9 @@ export interface EtherfuseQuote {
     id: string;
     /** Ramp direction. */
     ramp: 'onramp' | 'offramp';
-    /** Source asset — fiat code (e.g. `"MXN"`) for on-ramp, `CODE:ISSUER` for off-ramp. */
+    /** Source asset: fiat code (e.g. `"MXN"`) for on-ramp, `CODE:ISSUER` for off-ramp. */
     sourceAsset: string;
-    /** Target asset — `CODE:ISSUER` for on-ramp, fiat code for off-ramp. */
+    /** Target asset: `CODE:ISSUER` for on-ramp, fiat code for off-ramp. */
     targetAsset: string;
     /** Amount in the source asset. */
     sourceAmount: string;
@@ -244,7 +244,7 @@ export interface EtherfuseOffRampOrder {
     feeAmountInFiat?: string;
     /**
      * Base64-XDR of the Stellar burn transaction for the user to sign and submit.
-     * `undefined` immediately after order creation — poll {@link EtherfuseClient.getOffRampOrder}
+     * `undefined` immediately after order creation; poll {@link EtherfuseClient.getOffRampOrder}
      * until Etherfuse has prepared the transaction. Always `undefined` in anchor mode.
      */
     burnTransaction?: string;
@@ -258,7 +258,7 @@ export interface EtherfuseOffRampOrder {
     anchorAccount?: string;
     /** Anchor-mode only. Base64-encoded hash memo to attach to the payment. */
     anchorMemo?: string;
-    /** Anchor-mode only. Memo type — always `"hash"`. */
+    /** Anchor-mode only. Memo type: always `"hash"`. */
     anchorMemoType?: string;
     /** Stellar tx hash once the burn has been confirmed. */
     confirmedTxSignature?: string;
@@ -291,7 +291,7 @@ export interface EtherfuseSavedBankAccount {
 }
 
 // ---------------------------------------------------------------------------
-// Client surface — input args
+// Client surface: input args
 // ---------------------------------------------------------------------------
 
 /** Args for {@link EtherfuseClient.createCustomer}. */
@@ -312,16 +312,16 @@ export interface CreateCustomerArgs {
 
 /** Args for {@link EtherfuseClient.getQuote}. */
 export interface GetQuoteArgs {
-    /** Source asset — fiat code (e.g. `"MXN"`) for on-ramp, token symbol or `CODE:ISSUER` for off-ramp. */
+    /** Source asset: fiat code (e.g. `"MXN"`) for on-ramp, token symbol or `CODE:ISSUER` for off-ramp. */
     fromAsset: string;
-    /** Target asset — token symbol or `CODE:ISSUER` for on-ramp, fiat code for off-ramp. */
+    /** Target asset: token symbol or `CODE:ISSUER` for on-ramp, fiat code for off-ramp. */
     toAsset: string;
     /** Amount in the source asset. */
     sourceAmount: string;
     /** Customer ID (some quote responses require it). */
     customerId?: string;
     /**
-     * Stellar address — used both to resolve token symbols (e.g. `"CETES"`) to
+     * Stellar address, used both to resolve token symbols (e.g. `"CETES"`) to
      * full `CODE:ISSUER` identifiers via `/ramp/assets`, and (for on-ramps) sent
      * to the quote as `walletAddress` so the fee can cover one-time account /
      * trustline onboarding for new Stellar wallets.
@@ -357,7 +357,7 @@ export interface CreateOffRampOrderArgs {
     /** Optional memo for the Stellar transaction. */
     memo?: string;
     /**
-     * Stellar only. Request **anchor mode** — the order returns anchor payment
+     * Stellar only. Request **anchor mode**: the order returns anchor payment
      * details (`anchorAccount` / `anchorMemo` / `anchorMemoType`) instead of a
      * `burnTransaction`, and your app builds and submits the payment itself.
      */
@@ -424,9 +424,9 @@ export interface EtherfuseOnboardingRequest {
 export interface EtherfuseQuoteAssets {
     /** Ramp direction. */
     type: 'onramp' | 'offramp' | 'swap';
-    /** Source asset — fiat code for on-ramp, `CODE:ISSUER` for off-ramp. */
+    /** Source asset: fiat code for on-ramp, `CODE:ISSUER` for off-ramp. */
     sourceAsset: string;
-    /** Target asset — `CODE:ISSUER` for on-ramp, fiat code for off-ramp. */
+    /** Target asset: `CODE:ISSUER` for on-ramp, fiat code for off-ramp. */
     targetAsset: string;
 }
 
@@ -443,7 +443,7 @@ export interface EtherfuseQuoteRequest {
      * the wallet needs an on-chain account or trustline.
      */
     walletAddress?: string;
-    /** Optional partner-fee override in basis points (0–500). */
+    /** Optional partner-fee override in basis points (0-500). */
     partnerFeeBps?: number;
 }
 
@@ -573,7 +573,7 @@ export interface EtherfuseCreateOnRampResponse {
         depositAccountHolder?: string;
         /**
          * PIX deposit fields (Brazil). Not part of Etherfuse's documented FX API
-         * yet — Brazil/PIX support is undocumented and in progress. Kept so the
+         * yet; Brazil/PIX support is undocumented and in progress. Kept so the
          * speculative Brazil flow keeps working once the API ships them.
          */
         beneficiary?: string;
@@ -591,7 +591,7 @@ export interface EtherfuseCreateOffRampResponse {
         withdrawAnchorAccount?: string | null;
         /** Anchor-mode only: base64 hash memo to attach to the payment. */
         withdrawMemo?: string | null;
-        /** Anchor-mode only: memo type — always `"hash"`. */
+        /** Anchor-mode only: memo type: always `"hash"`. */
         withdrawMemoType?: string | null;
     };
 }
@@ -625,7 +625,7 @@ export interface EtherfuseOrderResponse {
     /** Account holder name for the deposit CLABE (on-ramp only). */
     depositAccountHolder?: string | null;
     /**
-     * PIX deposit fields (Brazil) — undocumented/in-progress in Etherfuse's FX
+     * PIX deposit fields (Brazil), undocumented/in-progress in Etherfuse's FX
      * API. Retained for the speculative Brazil flow.
      */
     depositPixKey?: string;

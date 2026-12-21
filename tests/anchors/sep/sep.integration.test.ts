@@ -30,7 +30,7 @@ import * as sep38 from '#lib/anchors/sep/sep38.ts';
 
 const TEST_ANCHOR_DOMAIN = 'testanchor.stellar.org';
 
-describe('SEP Integration — testanchor.stellar.org', () => {
+describe('SEP Integration: testanchor.stellar.org', () => {
     const keypair = StellarSdk.Keypair.random();
     let toml: StellarTomlRecord;
     let sep10Endpoint: string;

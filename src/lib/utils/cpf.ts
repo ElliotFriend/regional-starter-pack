@@ -1,7 +1,7 @@
 /**
  * Brazilian CPF helpers.
  *
- * A CPF is 11 digits — `XXX.XXX.XXX-DD`: 9 base digits plus two modulo-11 check
+ * A CPF is 11 digits, `XXX.XXX.XXX-DD`: 9 base digits plus two modulo-11 check
  * digits. The first check digit is computed from the 9 base digits (weights
  * `10..2`); the second from the 9 base digits + the first check digit (weights
  * `11..2`). For each: `r = sum % 11`, digit = `r < 2 ? 0 : 11 - r`.
@@ -29,7 +29,7 @@ export function cpfCheckDigits(first9: string): string {
 export function isValidCpf(value: string): boolean {
     const digits = value.replace(/\D/g, '');
     if (!/^\d{11}$/.test(digits)) return false;
-    if (/^(\d)\1{10}$/.test(digits)) return false; // all-same digits — invalid
+    if (/^(\d)\1{10}$/.test(digits)) return false; // all-same digits are invalid
     return cpfCheckDigits(digits.slice(0, 9)) === digits.slice(9);
 }
 

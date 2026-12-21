@@ -13,7 +13,7 @@ import { PAYMENT_RAILS } from '#lib/config/rails.ts';
  * The baseline exists so this check catches NEW dangling ids without failing
  * on pre-existing debt. It is set-equality, so a new bad id on an entry that
  * is already listed still fails. Resolving a market means deleting its line
- * here — the test fails if the baseline drifts in either direction, so it
+ * here. The test fails if the baseline drifts in either direction, so it
  * cannot rot silently.
  */
 const KNOWN_DANGLING: Record<string, { regions: string[]; rails: string[] }> = {

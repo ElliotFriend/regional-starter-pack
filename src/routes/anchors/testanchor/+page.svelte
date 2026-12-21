@@ -25,7 +25,7 @@
         <h2 class="text-lg font-semibold text-gray-900">Two ramp archetypes, one provider</h2>
         <p class="mt-2 text-sm text-gray-600">
             testanchor.stellar.org implements both SEP-6 (programmatic, partner-orchestrated) and
-            SEP-24 (interactive, anchor-hosted) — pick the flow you want to demo.
+            SEP-24 (interactive, anchor-hosted). Pick the flow you want to demo.
         </p>
 
         <div class="mt-6 grid gap-4 md:grid-cols-2">

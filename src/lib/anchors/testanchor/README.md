@@ -13,7 +13,7 @@ Both are framework-agnostic and copy-pasteable. They compose the [SEP modules](.
 
 ## `TestAnchorRampClient` (curated ramp client)
 
-A focused wrapper around the SEP modules for talking to the test anchor. Returns SEP-shaped responses directly — there's no adaptation layer because testanchor IS SEP. SEP-10 tokens are passed explicitly to each method that needs them, so a single instance is safe to share.
+A focused wrapper around the SEP modules for talking to the test anchor. Returns SEP-shaped responses directly; there's no adaptation layer because testanchor IS SEP. SEP-10 tokens are passed explicitly to each method that needs them, so a single instance is safe to share.
 
 The client is **browser-safe**: the test anchor holds no secrets and serves CORS on its SEP endpoints, so the demo pages construct it in the browser (`new TestAnchorRampClient({ debug: dev })`) with no proxy routes. One CORS gap: a 403 for a missing or invalid token has no `Access-Control-Allow-Origin`, so a browser sees a network error instead of the 403.
 
@@ -42,7 +42,7 @@ const toml = await anchor.toml();
 
 ```typescript
 const challenge = await anchor.getChallenge(publicKey);
-// challenge.transaction is a base64 XDR — sign it with the user's wallet
+// challenge.transaction is a base64 XDR; sign it with the user's wallet
 const signedXdr = await signWithWallet(challenge.transaction);
 const { token } = await anchor.submitChallenge(signedXdr);
 ```
@@ -82,7 +82,7 @@ const price = await anchor.getPrice({
 ### SEP-6 programmatic
 
 ```typescript
-// Deposit — returns the anchor's generic deposit instructions
+// Deposit: returns the anchor's generic deposit instructions
 const deposit = await anchor.sep6Deposit(token, {
     asset_code: 'SRT',
     funding_method: 'bank_account',
@@ -91,7 +91,7 @@ const deposit = await anchor.sep6Deposit(token, {
 });
 // deposit.instructions is a Record<string, { value, description }>
 
-// Withdraw — starts the withdrawal; the wallet then pays the anchor
+// Withdraw: starts the withdrawal, and the wallet then pays the anchor
 const withdrawal = await anchor.sep6Withdraw(
     token,
     { asset_code: 'SRT', funding_method: 'bank_account', amount: '50' },
@@ -131,7 +131,7 @@ const deposit = await anchor.sep24Deposit(token, {
 window.open(deposit.url, '_blank');
 // deposit.id is the transaction ID to poll
 
-// Withdraw — same shape
+// Withdraw: same shape
 const withdrawal = await anchor.sep24Withdraw(token, {/* ... */});
 
 // Poll
@@ -354,11 +354,11 @@ export async function load({ fetch }) {
 
 ## Choosing between the two
 
-- **`TestAnchorRampClient`** — use this if you're building ramp UI. Methods return SEP types directly; explicit token passing makes one instance safe to share.
-- **`TestAnchorPlaygroundClient`** — use this if you're learning the SEP protocols or building a playground UI. The namespaced API (`client.sep24.deposit()`) reads like the SEP spec; the cached token is convenient for an interactive shell.
+- **`TestAnchorRampClient`**: use this if you're building ramp UI. Methods return SEP types directly; explicit token passing makes one instance safe to share.
+- **`TestAnchorPlaygroundClient`**: use this if you're learning the SEP protocols or building a playground UI. The namespaced API (`client.sep24.deposit()`) reads like the SEP spec; the cached token is convenient for an interactive shell.
 
 Both are independent and you can use either, neither, or both. The curated ramp pages (`/anchors/testanchor/...`) use `TestAnchorRampClient`; the standalone demo (`/testanchor`) uses `TestAnchorPlaygroundClient`. Both run in the browser.
 
 ## Implementing a similar client for another SEP-compliant anchor
 
-`TestAnchorRampClient` is a reference for how to wrap the SEP modules into a per-anchor client (for the smallest example, see `../seevcash/ramp.ts`). Copy it, rename the class, change the default domain, and adjust `supportedTokens` to match the anchor's issuers. The discovery caching + endpoint resolution helpers (`toml()`, `endpoint()`) are the reusable bits — drop them in as-is.
+`TestAnchorRampClient` is a reference for how to wrap the SEP modules into a per-anchor client (for the smallest example, see `../seevcash/ramp.ts`). Copy it, rename the class, change the default domain, and adjust `supportedTokens` to match the anchor's issuers. The discovery caching + endpoint resolution helpers (`toml()`, `endpoint()`) are the reusable bits; drop them in as-is.

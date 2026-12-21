@@ -7,17 +7,17 @@
  *
  * SEP operations are accessed via namespaced properties that mirror the
  * protocol structure: `client.sep6.deposit(...)`, `client.sep24.poll(...)`,
- * `client.sep38.getPrice(...)`, etc. Authentication is stateful — call
+ * `client.sep38.getPrice(...)`, etc. Authentication is stateful: call
  * `client.authenticate(...)` once and the SEP-10 token is cached on the
  * instance.
  *
- * NOT used by the curated `/anchors/testanchor/...` ramp pages — those use
+ * NOT used by the curated `/anchors/testanchor/...` ramp pages; those use
  * the stateless `TestAnchorRampClient` from `./ramp.ts` instead. The two
  * clients coexist deliberately:
  *
- * - `TestAnchorPlaygroundClient` (this file) — stateful, instance-scoped
+ * - `TestAnchorPlaygroundClient` (this file): stateful, instance-scoped
  *   token, namespaced API, optimised for a one-user-per-page demo.
- * - `TestAnchorRampClient` (`./ramp.ts`) — stateless, token passed per
+ * - `TestAnchorRampClient` (`./ramp.ts`): stateless, token passed per
  *   call, flat API, optimised for serving multiple users from one server
  *   instance and for matching the bespoke per-provider client shape used
  *   by Etherfuse and (eventually) Koywe, PDAX, etc.
@@ -59,7 +59,7 @@ const DEFAULT_DOMAIN = 'testanchor.stellar.org';
 const TESTNET_PASSPHRASE = 'Test SDF Network ; September 2015';
 
 /**
- * Test Anchor Playground Client — see file-level docstring for the full
+ * Test Anchor Playground Client. See file-level docstring for the full
  * comparison against `TestAnchorRampClient`.
  */
 export class TestAnchorPlaygroundClient {

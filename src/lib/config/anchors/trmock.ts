@@ -9,7 +9,7 @@ export const trmock: AnchorProfile = {
     referenceAnchor: true,
     mock: true,
     scorecard: makeCriteria({
-        // Developer lens only — exempt from the commercial gate via
+        // Developer lens only; exempt from the commercial gate via
         // `referenceAnchor`. Verified live 2026-09-15 (internal notes,
         // not in this repo).
         'open-access': { status: 'met', note: 'No signup; open testnet SEP door' },
@@ -67,14 +67,14 @@ export const trmock: AnchorProfile = {
     },
     devOnboarding: [
         {
-            text: 'No signup required — the SEP door is open on Stellar testnet.',
+            text: 'No signup required; the SEP door is open on Stellar testnet.',
             link: 'https://tr-mock-anchor.fly.dev/.well-known/stellar.toml',
         },
         {
             text: 'Fund a testnet wallet and add a USDC trustline so the deposit can be paid directly.',
         },
         {
-            text: 'Read the SEP path guide — it is the authoritative integration reference.',
+            text: 'Read the SEP path guide; it is the authoritative integration reference.',
             link: 'https://tr-mock-anchor.fly.dev/sep',
         },
     ],

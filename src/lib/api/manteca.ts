@@ -90,7 +90,7 @@ export async function uploadIdentityImage(
     form.set('side', args.side);
     form.set('fileName', args.fileName);
     form.set('file', args.file, args.fileName);
-    // No explicit Content-Type — the runtime sets the multipart boundary.
+    // No explicit Content-Type: the runtime sets the multipart boundary.
     const res = await fetch(`${BASE}/identity-image`, { method: 'POST', body: form });
     if (!res.ok) {
         let message = `Identity image upload failed (${res.status})`;

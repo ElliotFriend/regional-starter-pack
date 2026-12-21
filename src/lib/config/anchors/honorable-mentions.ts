@@ -85,7 +85,7 @@ export const HONORABLE_MENTIONS: Record<string, HonorableMention> = {
             },
             'open-access': {
                 status: 'failed',
-                note: 'No sandbox at all — test with small live amounts',
+                note: 'No sandbox at all; test with small live amounts',
             },
             'high-fidelity-sandbox': { status: 'failed', note: 'No testnet environment' },
         }),
@@ -130,7 +130,7 @@ export const HONORABLE_MENTIONS: Record<string, HonorableMention> = {
         scorecard: makeCriteria({
             'local-asset': {
                 status: 'failed',
-                note: 'USDCXLM (= USDC) — no locally denominated asset',
+                note: 'USDCXLM (= USDC); no locally denominated asset',
             },
             'local-rails': {
                 status: 'unverified',
@@ -140,7 +140,7 @@ export const HONORABLE_MENTIONS: Record<string, HonorableMention> = {
             'deep-liquidity': { status: 'unverified' },
             'open-access': {
                 status: 'failed',
-                note: 'Password-gated docs + Telegram-gated credentials — no self-serve',
+                note: 'Password-gated docs + Telegram-gated credentials; no self-serve',
             },
             'accurate-docs': {
                 status: 'failed',
@@ -167,11 +167,11 @@ export const HONORABLE_MENTIONS: Record<string, HonorableMention> = {
         regions: ['philippines'],
         vetting: true,
         scorecard: makeCriteria({
-            'local-asset': { status: 'failed', note: 'USDC — no locally denominated asset' },
+            'local-asset': { status: 'failed', note: 'USDC; no locally denominated asset' },
             'local-rails': { status: 'unverified', note: 'PHP rails; unconfirmed' },
             'competitive-rates': { status: 'unverified' },
             'deep-liquidity': { status: 'unverified' },
-            'open-access': { status: 'failed', note: 'Blocked on credentials — not self-serve' },
+            'open-access': { status: 'failed', note: 'Blocked on credentials; not self-serve' },
             'accurate-docs': {
                 status: 'failed',
                 note: 'Docs list only EVM/Solana; do not reflect any Stellar capability',
@@ -347,7 +347,7 @@ export const HONORABLE_MENTIONS: Record<string, HonorableMention> = {
         id: 'onafriq',
         name: 'Onafriq',
         description:
-            'Pan-African mobile-money aggregator (ex-MFS Africa) with deep KES/GHS rails. No Stellar support today — USDC pilots (Circle/Conduit) are backend settlement on unnamed chains. Access is enterprise/contract-only.',
+            'Pan-African mobile-money aggregator (ex-MFS Africa) with deep KES/GHS rails. No Stellar support today. USDC pilots (Circle/Conduit) are backend settlement on unnamed chains. Access is enterprise/contract-only.',
         website: 'https://onafriq.com',
         tokens: ['USDC'],
         rails: ['mpesa', 'mobile-money'],
@@ -383,7 +383,7 @@ export const HONORABLE_MENTIONS: Record<string, HonorableMention> = {
         id: 'flutterwave',
         name: 'Flutterwave',
         description:
-            'Major African PSP with excellent self-serve fiat developer DX and strong M-Pesa/Ghana MoMo rails — but no Stellar leg (used Stellar in 2021, pivoted to Polygon in 2025). A fiat-rail partner, not a Stellar ramp.',
+            'Major African PSP with excellent self-serve fiat developer DX and strong M-Pesa/Ghana MoMo rails, but no Stellar leg (used Stellar in 2021, pivoted to Polygon in 2025). A fiat-rail partner, not a Stellar ramp.',
         website: 'https://flutterwave.com',
         tokens: ['USDC'],
         rails: ['mpesa', 'mobile-money'],
@@ -410,7 +410,7 @@ export const HONORABLE_MENTIONS: Record<string, HonorableMention> = {
             'accurate-docs': { status: 'met', note: 'Public, well-maintained docs (v3/v4)' },
             'high-fidelity-sandbox': {
                 status: 'failed',
-                note: 'Rich fiat sandbox but no Stellar leg — no on-chain testnet result possible',
+                note: 'Rich fiat sandbox but no Stellar leg, so no on-chain testnet result possible',
             },
             'agent-buildable': { status: 'met', note: 'OpenAPI + llms.txt; diagnosable errors' },
         }),

@@ -5,7 +5,7 @@
  * Depends only on `@stellar/stellar-sdk` for Stellar public-key validation; copy
  * `client.ts`, `types.ts`, and `index.ts` together into any TypeScript project.
  *
- * **Server-side only** — authenticates with an API key that must never be
+ * **Server-side only**: authenticates with an API key that must never be
  * exposed to the browser.
  *
  * @example
@@ -181,7 +181,7 @@ export class EtherfuseClient {
                 updatedAt: now,
             };
         } catch (err) {
-            // 409 means this public key is already registered — parse existing customer ID
+            // 409 means this public key is already registered; parse existing customer ID
             if (err instanceof EtherfuseError && err.statusCode === 409) {
                 const match = err.message.match(/see org:\s*([0-9a-f-]+)/i);
                 if (match) {
@@ -379,7 +379,7 @@ export class EtherfuseClient {
      * Request a currency conversion quote.
      *
      * Token symbols (e.g. `"CETES"`) are auto-resolved to `CODE:ISSUER`
-     * identifiers via `/ramp/assets` when needed — provide `stellarAddress` to
+     * identifiers via `/ramp/assets` when needed; provide `stellarAddress` to
      * enable resolution.
      *
      * @throws {EtherfuseError} On API failure.
@@ -399,7 +399,7 @@ export class EtherfuseClient {
             blockchain: this.blockchain,
             quoteAssets: { type, sourceAsset, targetAsset },
             // Etherfuse expects sourceAmount as a JSON string ("500"), not a
-            // number (500) — `<input type="number">` bindings can leak numbers
+            // number (500); `<input type="number">` bindings can leak numbers
             // even though the type signature says string, so coerce here.
             sourceAmount: String(args.sourceAmount),
             // On-ramp only: pass the destination wallet so the quote fee can

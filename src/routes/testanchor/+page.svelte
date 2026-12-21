@@ -77,14 +77,14 @@
             transferType === 'withdraw',
     );
 
-    // postMessage listener — only active while the interactive popup is open.
+    // postMessage listener: only active while the interactive popup is open.
     // Scoped to the anchor's origin so we ignore messages from other sources.
     let anchorOrigin: string | null = null;
 
     function handlePostMessage(event: MessageEvent) {
         if (event.origin !== anchorOrigin) return;
 
-        // Parse the message — could be a JSON string or a plain object
+        // Parse the message: could be a JSON string or a plain object
         let data = event.data;
         if (typeof data === 'string') {
             try {
@@ -270,14 +270,14 @@
             sep24Transaction;
 
         if (!withdraw_anchor_account) {
-            error = 'No anchor account in transaction — cannot send payment';
+            error = 'No anchor account in transaction; cannot send payment';
             return;
         }
 
         // Resolve the asset issuer from the toml currencies
         const currency = tomlInfo?.currencies?.find((c) => c.code === selectedAsset);
         if (!currency?.issuer) {
-            error = `Cannot find issuer for ${selectedAsset} — check stellar.toml`;
+            error = `Cannot find issuer for ${selectedAsset}; check stellar.toml`;
             return;
         }
 
@@ -597,7 +597,7 @@
                             {#if currentLimits}
                                 <p class="mt-1 text-xs text-gray-500">
                                     {#if currentLimits.min != null && currentLimits.max != null}
-                                        Range: {currentLimits.min} – {currentLimits.max}
+                                        Range: {currentLimits.min}-{currentLimits.max}
                                         {selectedAsset}
                                     {:else if currentLimits.max != null}
                                         Max: {currentLimits.max} {selectedAsset}

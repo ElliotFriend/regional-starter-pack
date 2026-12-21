@@ -461,7 +461,7 @@
             </div>
             {#if poller.timedOut}
                 <div class="mt-4 rounded-md bg-amber-50 p-4 text-sm text-amber-800">
-                    Still processing — check back later.
+                    Still processing. Check back later.
                 </div>
             {/if}
         </div>

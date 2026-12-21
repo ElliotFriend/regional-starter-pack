@@ -31,7 +31,7 @@
     import type { StellarNetwork } from '#lib/wallet/types.ts';
 
     // ------------------------------------------------------------------
-    // Region & asset (Chipper — region from ?region= query param)
+    // Region & asset (Chipper: region from ?region= query param)
     // ------------------------------------------------------------------
 
     const network = (PUBLIC_STELLAR_NETWORK || 'testnet') as StellarNetwork;

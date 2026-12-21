@@ -42,7 +42,7 @@
             href={resolve('anchors/trmock/onramp')}
             class="rounded-lg border border-indigo-200 bg-indigo-50 p-5 hover:border-indigo-300"
         >
-            <h2 class="text-base font-semibold text-indigo-900">On-Ramp — TRY to USDC</h2>
+            <h2 class="text-base font-semibold text-indigo-900">On-Ramp: TRY to USDC</h2>
             <p class="mt-1 text-sm text-indigo-800">
                 Lock a quote, get an IBAN and a reference, then play the bank to settle real testnet
                 USDC.
@@ -52,7 +52,7 @@
             href={resolve('anchors/trmock/offramp')}
             class="rounded-lg border border-indigo-200 bg-indigo-50 p-5 hover:border-indigo-300"
         >
-            <h2 class="text-base font-semibold text-indigo-900">Off-Ramp — USDC to TRY</h2>
+            <h2 class="text-base font-semibold text-indigo-900">Off-Ramp: USDC to TRY</h2>
             <p class="mt-1 text-sm text-indigo-800">
                 Lock a quote, send USDC with a memo, and watch the simulated FAST payout land.
             </p>
@@ -75,7 +75,7 @@
 
             <li>
                 They are moving to business-and-enterprise-only. The likely production path is KYB,
-                then credentialed API access (OAuth2 client-credentials, IP-allowlisted) — not the
+                then credentialed API access (OAuth2 client-credentials, IP-allowlisted), not the
                 open flow demonstrated here.
             </li>
             <li>
@@ -88,8 +88,8 @@
             </li>
         </ul>
         <p class="mt-4 text-sm text-gray-600">
-            What carries over is the Stellar-side mechanics — trustlines, memos, claimable balances,
-            quote handling, status polling — plus the deposit-reference model. The anchor wiring is
+            What carries over is the Stellar-side mechanics (trustlines, memos, claimable balances,
+            quote handling, status polling), plus the deposit-reference model. The anchor wiring is
             the part that changes.
         </p>
     </section>
@@ -103,17 +103,17 @@
         <ul class="mt-4 space-y-2 text-sm">
             <li>
                 <a class="text-indigo-600 hover:underline" href={profile.links.documentation}>
-                    The SEP path — integration guide
+                    The SEP path: integration guide
                 </a>
             </li>
             <li>
                 <a class="text-indigo-600 hover:underline" href={profile.links.guide}>
-                    Guide — concepts, Turkish rails, statuses, glossary
+                    Guide: concepts, Turkish rails, statuses, glossary
                 </a>
             </li>
             <li>
                 <a class="text-indigo-600 hover:underline" href={profile.links.mainnet}>
-                    Mainnet — what carries over and what changes
+                    Mainnet: what carries over and what changes
                 </a>
             </li>
             <li>
