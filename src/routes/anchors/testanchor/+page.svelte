@@ -1,4 +1,5 @@
 <script lang="ts">
+    import KnownIssues from '#lib/components/ui/KnownIssues.svelte';
     import { resolve } from '$app/paths';
     import { ANCHORS } from '#lib/config/anchors.ts';
     import { getRegionsForAnchor } from '#lib/config/regions.ts';
@@ -106,16 +107,7 @@
         </section>
     {/if}
 
-    {#if profile.knownIssues && profile.knownIssues.length > 0}
-        <section class="mt-8 rounded-lg border border-amber-200 bg-amber-50 p-6">
-            <h2 class="text-lg font-semibold text-amber-900">Known Issues</h2>
-            <ul class="mt-3 space-y-2 text-sm text-amber-800">
-                {#each profile.knownIssues as issue, i (i)}
-                    <li>{issue.text}</li>
-                {/each}
-            </ul>
-        </section>
-    {/if}
+    <KnownIssues issues={profile.knownIssues ?? []} class="mt-8" />
 
     <section class="mt-8 rounded-lg border border-gray-200 bg-white p-6">
         <h2 class="text-lg font-semibold text-gray-900">Links</h2>

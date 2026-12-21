@@ -91,6 +91,20 @@ describe('getAnchor', () => {
     });
 });
 
+describe('known issues', () => {
+    it.each(getAllAnchors().filter((a) => a.knownIssues?.length))(
+        '$id issues have short, unique titles',
+        (anchor) => {
+            const titles = anchor.knownIssues!.map((i) => i.title);
+            for (const title of titles) {
+                expect(title.trim().length).toBeGreaterThan(0);
+                expect(title.length).toBeLessThanOrEqual(50);
+            }
+            expect(new Set(titles).size).toBe(titles.length);
+        },
+    );
+});
+
 describe('testanchor known issues', () => {
     it('flags that SEP-6 withdrawals never become payable', () => {
         const texts = (ANCHORS.testanchor.knownIssues ?? []).map((i) => i.text);

@@ -36,7 +36,18 @@ export interface IntegrationFlow {
     offRamp: IntegrationStep[];
 }
 
+/**
+ * How a known issue affects someone building against the anchor:
+ *   blocker    — a flow or feature doesn't work and there's no way around it yet
+ *   workaround — broken or surprising, but the app or a documented step routes around it
+ *   note       — a caveat or limitation worth knowing; nothing is broken
+ */
+export type KnownIssueKind = 'blocker' | 'workaround' | 'note';
+
 export interface KnownIssue {
+    kind: KnownIssueKind;
+    /** Short, scannable summary (a few words). */
+    title: string;
     text: string;
     link?: string;
 }
@@ -229,9 +240,13 @@ export const ANCHORS: Record<string, AnchorProfile> = {
         },
         knownIssues: [
             {
+                kind: 'blocker',
+                title: 'Brazil (PIX) support is unverified',
                 text: "Brazil support (BRL ↔ TESOURO over PIX) is underway and undocumented: Etherfuse's published FX API and OpenAPI spec currently cover only Mexico (MXN ↔ CETES over SPEI) plus USD-denominated stablecoins (USDC, EURC). The Brazil/PIX request and response shapes in this client are speculative and unverified against a live environment.",
             },
             {
+                kind: 'workaround',
+                title: 'Agreements API returns 406',
                 text: 'If you try to create your customers through API calls, submitting the various "agreements" via POST requests to Etherfuse currently fails with a 406 error. This blocks customer KYC via these API methods. The Onboarding URL approach still works.',
             },
         ],
@@ -356,27 +371,43 @@ export const ANCHORS: Record<string, AnchorProfile> = {
         },
         knownIssues: [
             {
+                kind: 'note',
+                title: 'Chile, Peru, and Brazil are not wired',
                 text: "Regional coverage wired here: Argentina (CVU/QR), Mexico (SPEI), Colombia (PSE) — all to USDC on Stellar. Chile (CLP) and Peru (PEN) are also supported by Koywe but not yet wired into this app. Brazil (BRL) on-ramps via PIX, but its off-ramp is not in Koywe's bank-account currency enum, so Brazil is intentionally excluded for now.",
             },
             {
+                kind: 'note',
+                title: 'MX and CO off-ramps are unverified',
                 text: 'Off-ramp payout-account registration is only sandbox-verifiable for Argentina (which has documented whitelisted test pairs, and is itself currently Koywe-side broken). Mexico and Colombia off-ramps are wired to spec but have no published sandbox test identities, so they cannot be verified end-to-end in the sandbox.',
             },
             {
+                kind: 'workaround',
+                title: 'No USDC issuer in responses',
                 text: 'Koywe does not return a Stellar issuer for USDC (it is network-dependent), so the integration injects PUBLIC_USDC_ISSUER for the active network.',
             },
             {
+                kind: 'workaround',
+                title: 'Hosted KYC widget is unconfirmed',
                 text: 'The hosted KYC widget URL endpoint is unconfirmed in the sandbox — the client surfaces a clear "not implemented" state until it is wired up. Complete KYC for the test user via the Koywe dashboard.',
             },
             {
+                kind: 'workaround',
+                title: 'Only Khipu on-ramps settle in sandbox',
                 text: 'On-ramp is verified end-to-end in the sandbox: a Khipu order (pay 1234/123456 on the hosted test page) advances WAITING → EXECUTING → IN_PROGRESS → DELIVERED and lands canonical USDC on Stellar testnet at the destination address, matching the quoted amount. WIREAR and QRI orders stay in WAITING (only Khipu has a sandbox pay page).',
             },
             {
+                kind: 'note',
+                title: 'Off-ramp order fields are unverified',
                 text: 'The off-ramp order field name and the submit-tx-hash REST path follow the documented OpenAPI spec but have not been verified end-to-end against the live sandbox.',
             },
             {
+                kind: 'blocker',
+                title: 'Bank-account registration fails',
                 text: "Off-ramp is blocked at bank-account registration: POST /rest/bank-accounts returns a 400 ownership-validation error even for Koywe's own documented DNI↔CVU test pairs. Appears to be a non-functional sandbox validation backend on Koywe's side.",
             },
             {
+                kind: 'note',
+                title: 'Test identities are single-use',
                 text: 'KYC document numbers are single-use: re-using a whitelisted test DNI on a new account returns "account already exists with that document number", so the small pool of sandbox test identities is quickly exhausted. Account verification status is read live via GET /rest/accounts/{email}/check.',
             },
         ],
@@ -524,33 +555,53 @@ export const ANCHORS: Record<string, AnchorProfile> = {
         }),
         knownIssues: [
             {
+                kind: 'workaround',
+                title: 'Argentina ID uploads can stall',
                 text: 'In the Argentina sandbox, about half of identity-document uploads stay IN_PROGRESS indefinitely, with no rejection reason, so that user never becomes ACTIVE (seen December 2026). Onboard a new user to retry.',
             },
             {
+                kind: 'note',
+                title: 'Argentina requires an ID upload',
                 text: 'Argentina onboarding requires an identity-document upload (plus a selfie where requested) before the account can operate. Brazil and Colombia require one once cumulative amounts pass a threshold.',
             },
             {
+                kind: 'workaround',
+                title: 'Colombia bank codes differ from docs',
                 text: 'Colombia off-ramp uses a structured bank destination (account number, bank, account type). Manteca’s docs list different bank codes than the live bank endpoint; the app follows the live list.',
             },
             {
+                kind: 'note',
+                title: 'Docs drift from the live API',
                 text: 'Several request/response shapes were corrected against the live sandbox after building from the docs (pricing, onboarding, deposit instructions, and field enums).',
             },
             {
+                kind: 'note',
+                title: 'Production spread is unverified',
                 text: 'Competitive rates are unverified. Sandbox prices already include Manteca’s spread (USDC/BRL buy and sell ~2.4% apart), so the production spread (~50–60 bps per survey) needs a live account.',
             },
             {
+                kind: 'note',
+                title: 'Argentina deposits are simulated',
                 text: 'Sandbox Brazil PIX and Colombia BRE-B deposits settle automatically. Argentina’s CVU deposit is simulated with the sandbox create-deposit action (the Simulate deposit button).',
             },
             {
+                kind: 'note',
+                title: 'Ramps are idempotent on externalId',
                 text: 'Ramp creation is idempotent on externalId, so the app reuses one per attempt and retries safely. A failed stage is retried by Manteca for several minutes before the ramp is cancelled.',
             },
             {
+                kind: 'blocker',
+                title: 'Brazil off-ramp payout can stall',
                 text: 'In sandbox, Brazil’s off-ramp PIX payout can stall at the withdraw stage after the USDC is received and sold. Argentina’s payout completes.',
             },
             {
+                kind: 'note',
+                title: 'Deposit addresses are muxed',
                 text: 'Each user gets a per-user muxed Stellar deposit address with no separate memo.',
             },
             {
+                kind: 'note',
+                title: 'Liquidity depth is unverified',
                 text: 'Liquidity depth is unverified — no public volume figures, though the July 2025 Bybit partnership suggests meaningful scale.',
             },
         ],
@@ -695,21 +746,33 @@ export const ANCHORS: Record<string, AnchorProfile> = {
         }),
         knownIssues: [
             {
+                kind: 'workaround',
+                title: 'Sandbox cents choose the outcome',
                 text: 'In sandbox, a mobile money collection’s cents choose its outcome, and orders collect amount + 0.5% fee. A total ending in .51 or .52 fails, and .50 or .99 completes after a delay (e.g. 100 GHS collects 100.50); the app warns before you confirm.',
             },
             {
+                kind: 'note',
+                title: 'Off-ramp payments need the memo ID',
                 text: 'Off-ramp USDC must be sent with the order’s memo ID; a payment without it is held for manual review.',
             },
             {
+                kind: 'note',
+                title: 'No bank on-ramp in Ghana yet',
                 text: 'Bank-transfer pay-ins (virtual accounts) are still rolling out and aren’t available in Ghana yet, so the app offers bank on-ramps in Kenya only. Bank payouts work in both.',
             },
             {
+                kind: 'note',
+                title: 'Bank deposits are simulated',
                 text: 'A bank on-ramp pays into a per-order virtual account; in sandbox the transfer is simulated with the Simulate deposit button.',
             },
             {
+                kind: 'note',
+                title: 'PYUSD is not on testnet',
                 text: 'PYUSD on Stellar is listed in capabilities but isn’t on testnet yet, so the app offers USDC only.',
             },
             {
+                kind: 'note',
+                title: 'Production requires KYB',
                 text: 'Production requires the platform to complete KYB, and each order carries the end user’s details in from.kyc. The sandbox doesn’t require it, and the field list isn’t documented yet.',
             },
         ],
@@ -844,18 +907,28 @@ export const ANCHORS: Record<string, AnchorProfile> = {
         }),
         knownIssues: [
             {
+                kind: 'workaround',
+                title: 'SEP-24 page returns a server error',
                 text: 'SEP-24 (interactive) is advertised, but its hosted page returns a server error, so the app uses SEP-6 only.',
             },
             {
+                kind: 'workaround',
+                title: 'Withdrawals need funding_method=mobile',
                 text: 'The SEP-6 withdrawal requires funding_method=mobile, which the docs omit. Mobile money payouts go to the number on the SEP-12 customer, not a per-request destination.',
             },
             {
+                kind: 'workaround',
+                title: 'SEP-12 accepts unrecognised fields',
                 text: 'SEP-12 reports ACCEPTED for any field it is sent, recognised or not. Use SEP-9 names such as birth_date; the docs’ date_of_birth is not recognised.',
             },
             {
+                kind: 'workaround',
+                title: 'Deposits don’t create accounts',
                 text: 'Deposits don’t create accounts despite account_creation in /info; the Stellar account must exist and trust USDC first.',
             },
             {
+                kind: 'note',
+                title: 'Fees disagree across endpoints',
                 text: 'Fees disagree across /sep6/info, the SEP-24 /info, the SEP-6 responses, and SEP-38 quotes.',
             },
         ],
@@ -960,12 +1033,18 @@ export const ANCHORS: Record<string, AnchorProfile> = {
         },
         knownIssues: [
             {
+                kind: 'note',
+                title: 'Testnet-only reference anchor',
                 text: 'The test anchor issues no-value testnet assets (SRT and testnet USDC) and exists only for integration testing — it is not a curated production provider and does not offer locally denominated assets.',
             },
             {
+                kind: 'workaround',
+                title: 'SEP-6 withdrawals never become payable',
                 text: 'SEP-6 withdrawals stay incomplete and never reach pending_user_transfer_start, so the programmatic off-ramp can’t finish. The SEP-24 off-ramp works.',
             },
             {
+                kind: 'note',
+                title: 'Auth errors lack CORS headers',
                 text: 'A 403 for a missing or invalid SEP-10 token has no CORS header, so a browser sees a network error instead of the 403.',
             },
         ],
@@ -1071,13 +1150,19 @@ export const ANCHORS: Record<string, AnchorProfile> = {
         },
         knownIssues: [
             {
+                kind: 'note',
+                title: 'Mock anchor, not operated by BiLira',
                 text: 'This is a mock, not a live anchor. It is built by an independent developer to model a Turkish ramp, is not operated by BiLira, and moves no real money. Treat it as a sandbox stand-in until a production Turkish anchor ships.',
                 link: 'https://tr-mock-anchor.fly.dev/mainnet',
             },
             {
+                kind: 'workaround',
+                title: 'Exchange endpoints need bare asset codes',
                 text: 'The SEP-6 exchange endpoints require a bare asset code in destination_asset / source_asset rather than the SEP-38 identifier the spec calls for. The client sends the form the anchor accepts.',
             },
             {
+                kind: 'note',
+                title: 'KYC always approves',
                 text: 'SEP-12 auto-approves every customer, so the KYC rejection and NEEDS_INFO paths cannot be exercised against this anchor.',
             },
         ],
