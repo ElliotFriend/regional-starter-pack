@@ -19,7 +19,7 @@ export const etherfuse: AnchorProfile = {
         'accurate-docs': { status: 'met', note: 'Guides + reference match the wire (MX)' },
         'high-fidelity-sandbox': {
             status: 'met',
-            note: 'Sandbox delivers on-chain tokens; off-ramp burns tokens',
+            note: 'Mexico ramps settle on v2, tokens delivered on-chain (December 2026)',
         },
         'agent-buildable': { status: 'met', note: 'MCP docs server + OpenAPI spec' },
         'fee-discoverability': {
@@ -35,19 +35,13 @@ export const etherfuse: AnchorProfile = {
     knownIssues: [
         {
             kind: 'blocker',
-            title: 'Customer onboarding endpoints removed',
-            text: 'Etherfuse removed /ramp/onboarding-url (404) and the agreement endpoints (410), so this client can’t onboard customers; KYC now runs through the /idv launch or the v2 verification API.',
+            title: 'Brazil not wired to v2 yet',
+            text: 'Brazil (BRL ↔ TESOURO over PIX) runs in sandbox on the v2 API but isn’t wired here yet; production isn’t open.',
         },
         {
-            kind: 'blocker',
-            title: 'v1 API sunsets January 17, 2027',
-            text: 'Every /ramp/* endpoint this client uses is deprecated and stops working on January 17, 2027; new features, including Brazil, ship in v2 only.',
-            link: 'https://docs.etherfuse.com/changelog/deprecations',
-        },
-        {
-            kind: 'blocker',
-            title: 'Brazil (PIX) client shapes are outdated',
-            text: 'Brazil (BRL ↔ TESOURO over PIX) runs in sandbox through the v2 API (brlBankDetails payment accounts, not PIX keys); this client’s v1 PIX-key shapes don’t match it, and production isn’t open yet.',
+            kind: 'note',
+            title: 'Hosted KYC launch is a follow-up',
+            text: 'Onboarding uses sandbox KYC over the API; the hosted /idv launch needs partner JWT setup and is a follow-up.',
         },
     ],
     regions: {
@@ -64,6 +58,7 @@ export const etherfuse: AnchorProfile = {
             paymentRails: ['pix'],
             tokens: ['TESOURO'],
             kycRequired: true,
+            comingSoon: true,
         },
     },
     devOnboarding: [
@@ -76,12 +71,18 @@ export const etherfuse: AnchorProfile = {
     integrationFlow: {
         onRamp: [
             {
-                title: 'Create Customer',
-                description: 'Register the user and receive a KYC onboarding URL.',
+                title: 'Create Organization',
+                description: 'Create the customer organization via the v2 API.',
             },
             {
-                title: 'Complete KYC via Iframe',
-                description: 'Embed the onboarding URL in an iframe for identity verification.',
+                title: 'Complete Sandbox KYC',
+                description:
+                    'Submit identity details and an occupation questionnaire over the API (sandbox KYC).',
+            },
+            {
+                title: 'Register CLABE and Wallet',
+                description:
+                    'Register the bank account (CLABE) and Stellar wallet for the customer.',
             },
             {
                 title: 'Get Quote',
@@ -92,20 +93,19 @@ export const etherfuse: AnchorProfile = {
                 description: 'Submit the order and receive local payment instructions.',
             },
             {
-                title: 'Transfer Fiat via Bank',
+                title: 'Fund Order',
                 description:
-                    'The user sends local currency via their payment rail using the provided details.',
-            },
-            {
-                title: 'Receive Tokens',
-                description:
-                    "The anchor delivers locally denominated tokens to the user's Stellar wallet.",
+                    'The user sends local currency via SPEI (simulated in sandbox) and the anchor delivers CETES to their Stellar wallet.',
             },
         ],
         offRamp: [
             {
-                title: 'Create Customer + KYC',
-                description: 'Register and complete identity verification via iframe.',
+                title: 'Create Organization + KYC',
+                description: 'Create the organization and complete sandbox KYC over the API.',
+            },
+            {
+                title: 'Register CLABE and Wallet',
+                description: 'Register the payout bank account (CLABE) and Stellar wallet.',
             },
             {
                 title: 'Get Quote',
@@ -116,17 +116,13 @@ export const etherfuse: AnchorProfile = {
                 description: 'Submit the off-ramp order to the anchor.',
             },
             {
-                title: 'Poll for Signable Transaction',
-                description: 'Wait for the burn transaction XDR to appear via polling.',
-            },
-            {
-                title: 'Sign with Varial',
-                description: 'Sign the burn transaction in Varial and submit to Stellar.',
+                title: 'Fund Order',
+                description:
+                    'Sign and submit the prepared CETES payment to Etherfuse’s address from the user’s wallet.',
             },
             {
                 title: 'Receive Fiat',
-                description:
-                    "The anchor sends local currency to the user's bank via their payment rail.",
+                description: 'The anchor sends local currency to the registered CLABE via SPEI.',
             },
         ],
     },

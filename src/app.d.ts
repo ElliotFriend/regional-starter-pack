@@ -2,7 +2,10 @@
 // for information about these interfaces
 declare global {
     namespace App {
-        // interface Error {}
+        interface Error {
+            /** Provider problem code passed through by API proxy routes. */
+            code?: string;
+        }
         // interface Locals {}
         // interface PageData {}
         // interface PageState {}

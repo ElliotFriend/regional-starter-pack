@@ -1,0 +1,41 @@
+{
+    "id": "8b011e74-4491-48a3-8802-f882e2f8d39e",
+    "organizationId": "27b12132-1530-418f-9685-58680bd7402e",
+    "status": "completed",
+    "memo": null,
+    "source": {
+        "paymentAccountId": "d1eed775-d196-4b7d-b26f-799a140f5211",
+        "amount": "100",
+        "amountInFiat": "100.000000",
+        "asset": "MXN",
+        "rail": "spei",
+        "accountLabel": "MX probe"
+    },
+    "destination": {
+        "paymentAccountId": "efc8cc4f-5480-4ff8-88fa-1cebfddcf659",
+        "amount": "86.593608",
+        "amountInFiat": "99.999674",
+        "asset": "CETES:GC3CW7EDYRTWQ635VDIGY6S4ZUF5L6TQ7AA4MWS7LEQDBLUSZXV7UPS4",
+        "rail": "stellar",
+        "accountLabel": "MX probe wallet",
+        "walletAddressPreview": "GCXF...VC6R"
+    },
+    "fees": [],
+    "returnedDeposits": [],
+    "deliveryTransactionId": "0a6cf34c4cbfa866c265cdec39d5bdf2802af550f8909da46d87aaee25d52b00",
+    "fundingTransactionId": "simulated-fiat-received:8b011e74-4491-48a3-8802-f882e2f8d39e",
+    "fundingProviderReference": "simulated-fiat-received:8b011e74-4491-48a3-8802-f882e2f8d39e",
+    "bankTrackingCode": null,
+    "fundingInstructions": {
+        "rail": "spei",
+        "reference": "1000581",
+        "fundingDeadline": "2026-12-21T23:18:48.563318Z"
+    },
+    "claimInstructions": null,
+    "authorization": null,
+    "createdAt": "2026-12-21T22:53:48.586883Z",
+    "updatedAt": "2026-12-21T22:55:30.324138Z",
+    "fundedAt": "2026-12-21T22:53:59.972993Z",
+    "completedAt": "2026-12-21T22:55:29.797972Z",
+    "canceledAt": null
+}

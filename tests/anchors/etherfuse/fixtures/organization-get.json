@@ -1,0 +1,13 @@
+{
+    "id": "27b12132-1530-418f-9685-58680bd7402e",
+    "displayName": "Probe MX",
+    "accountType": "personal",
+    "approvedAt": null,
+    "createdAt": "2026-12-21T22:53:27.690012Z",
+    "updatedAt": "2026-12-21T22:53:27.690012Z",
+    "partnerFeeDefaultBps": null,
+    "hasEarnings": false,
+    "payoutPaymentAccountId": null,
+    "payoutAsset": null,
+    "payoutRail": null
+}

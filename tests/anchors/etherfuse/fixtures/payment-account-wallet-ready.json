@@ -1,0 +1,37 @@
+{
+    "id": "efc8cc4f-5480-4ff8-88fa-1cebfddcf659",
+    "kind": "wallet",
+    "status": "ready",
+    "label": "MX probe wallet",
+    "rails": {
+        "stellar": {
+            "source": {
+                "isDefault": true,
+                "status": "ready",
+                "isUnderMaintenance": false,
+                "limitCurrency": "USD",
+                "maxAmount": "250000",
+                "maxAmountUsd": "250000",
+                "remainingDailyVolume": "250000",
+                "remainingDailyVolumeUsd": "250000",
+                "remaining30DayVolume": "3000000",
+                "remaining30DayVolumeUsd": "3000000"
+            },
+            "destination": {
+                "isDefault": true,
+                "status": "ready",
+                "isUnderMaintenance": false,
+                "limitCurrency": "USD",
+                "remainingDailyVolume": "250000",
+                "remainingDailyVolumeUsd": "250000",
+                "remaining30DayVolume": "3000000",
+                "remaining30DayVolumeUsd": "3000000"
+            }
+        }
+    },
+    "details": {
+        "kind": "wallet",
+        "address": "GCXFZP7JMNTCN2F2YEQX3PZL4AIR3WHN5W6IRPPRMLIHX6K33O35VC6R"
+    },
+    "createdAt": "2026-12-21T22:53:40.325566Z"
+}

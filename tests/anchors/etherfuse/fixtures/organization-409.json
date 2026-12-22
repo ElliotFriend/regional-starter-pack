@@ -1,0 +1,8 @@
+{
+    "type": "https://docs.etherfuse.com/ramp/v2/errors/conflict",
+    "title": "Conflict",
+    "status": 409,
+    "detail": "An organization with this id already exists",
+    "instance": "tag:etherfuse.com,2026-08-28:R2-70002/b2a76f0c-455b-478e-aec4-b4a4fdfef508",
+    "traceId": "6b29ade700000000c322e735b052cf33"
+}

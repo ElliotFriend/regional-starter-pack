@@ -49,56 +49,49 @@ Every function takes SvelteKit's `fetch` as its first argument, for proper cooki
 <script lang="ts">
     import * as ef from '#lib/api/etherfuse.ts';
 
-    const customer = await ef.createCustomer(fetch, {
-        publicKey: walletAddress,
-        email,
-        country: 'MX',
-    });
+    const org = await ef.ensureOrganization(fetch, { stellarPublicKey, email, displayName });
+    const kyc = await ef.getKyc(fetch, org.id);
 
-    const kycUrl = await ef.getKycUrl(fetch, {
-        customerId: customer.id,
-        publicKey: walletAddress,
-    });
+    await ef.submitSandboxKyc(fetch, org.id, verification);
+    await ef.approveSandboxKyc(fetch, org.id);
 
-    const quote = await ef.getQuote(fetch, {
-        fromAsset: 'MXN',
-        toAsset: 'CETES',
-        sourceAmount: '1000',
-        customerId: customer.id,
-        stellarAddress: walletAddress,
-    });
+    const bank = await ef.registerClabe(fetch, org.id, clabe);
+    const wallet = await ef.registerStellarWallet(fetch, org.id, stellarPublicKey);
 
-    const order = await ef.createOnRampOrder(fetch, {
-        customerId: customer.id,
-        quoteId: quote.id,
-        publicKey: walletAddress,
+    const quote = await ef.createQuote(fetch, {
+        organizationId: org.id,
+        sourceAccountId: bank.id,
+        destinationAccountId: wallet.id,
+        direction: 'onramp',
+        sourceAmount: '100',
     });
+    const order = await ef.createOrder(fetch, org.id, quote.quoteId);
 
     // Poll
-    const updated = await ef.getOnRampOrder(fetch, order.id);
+    const updated = await ef.getOrder(fetch, org.id, order.id);
 </script>
 ```
 
-| Function               | Route                             | Description                        |
-| ---------------------- | --------------------------------- | ---------------------------------- |
-| `createCustomer`       | `POST /customers`                 | Create a new customer + onboarding |
-| `getCustomer`          | `GET /customers?customerId=`      | Fetch by ID                        |
-| `getQuote`             | `POST /quotes`                    | Get a price quote                  |
-| `createOnRampOrder`    | `POST /onramp`                    | Start a fiat-to-token order        |
-| `getOnRampOrder`       | `GET /onramp?orderId=`            | Poll on-ramp order                 |
-| `createOffRampOrder`   | `POST /offramp`                   | Start a token-to-fiat order        |
-| `getOffRampOrder`      | `GET /offramp?orderId=`           | Poll off-ramp order (for burn XDR) |
-| `listBankAccounts`     | `GET /bank-accounts?customerId=`  | List a customer's bank accounts    |
-| `getKycUrl`            | `POST /kyc`                       | Get presigned KYC iframe URL       |
-| `getKycStatus`         | `GET /kyc?customerId=&publicKey=` | Poll KYC status                    |
-| `getAssets`            | `GET /assets?currency=&wallet=`   | List rampable assets               |
-| `simulateFiatReceived` | `POST /sandbox`                   | Sandbox simulation                 |
+| Function                     | Route                                   | Description                                      |
+| ---------------------------- | --------------------------------------- | ------------------------------------------------ |
+| `ensureOrganization`         | `POST /organizations`                   | Create or fetch the organization for a key       |
+| `getKyc`                     | `GET /kyc?organizationId=`              | KYC status with per-step requirements            |
+| `submitSandboxKyc`           | `POST /kyc`                             | Submit identity data and the occupation answer   |
+| `approveSandboxKyc`          | `POST /sandbox` (`approve-kyc`)         | Approve KYC in the sandbox                       |
+| `listPaymentAccounts`        | `GET /payment-accounts?organizationId=` | List payment accounts                            |
+| `registerClabe`              | `POST /payment-accounts`                | Register a bank account by CLABE                 |
+| `registerStellarWallet`      | `POST /payment-accounts`                | Register a Stellar wallet                        |
+| `createQuote`                | `POST /quotes`                          | Quote between two stored accounts                |
+| `createOrder`                | `POST /orders`                          | Create an order from a quote                     |
+| `getOrder`                   | `GET /orders?organizationId=&orderId=`  | Poll an order                                    |
+| `refreshFundingInstructions` | `POST /orders` (`refresh-funding`)      | Fresh prepared transaction for an off-ramp order |
+| `simulateFiatReceived`       | `POST /sandbox` (`fiat-received`)       | Simulate the SPEI deposit (on-ramp, sandbox)     |
 
-All routes are under `/api/anchor/etherfuse/`. Errors throw `EtherfuseApiError`. Single-resource lookups return `null` on 404.
+All routes are under `/api/anchor/etherfuse/`. Errors throw `EtherfuseApiError`, which carries the Etherfuse problem `code` (for example `quote-expired`). `getOrder` throws a 404 `EtherfuseApiError` for an unknown order; it does not return `null`.
 
 ### Koywe, Manteca, Chipper
 
-These follow the same pattern; read each module for its functions:
+These follow the same pattern; read each module for its functions. Some single-resource lookups here (for example Koywe `getOrder`, Manteca `getUser`, Chipper `getOrder`) return `null` on 404 instead of throwing:
 
 - **`koywe.ts`** (`KoyweApiError`): payment providers and token currencies, quotes, on/off-ramp orders, `submitTxHash`, order polling (`getOrder`, `getOrderByExternalId`), delegated KYC accounts, and payout bank accounts.
 - **`manteca.ts`** (`MantecaApiError`): user onboarding (`createUser`, `submitOnboarding`, `definePersonalData`, `uploadIdentityImage`), quotes, ramp-on/ramp-off synthetics, `getSynthetic` polling, withdraw-destination validation, and the sandbox deposit.

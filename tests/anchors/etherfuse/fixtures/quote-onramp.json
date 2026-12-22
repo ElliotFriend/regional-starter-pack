@@ -1,0 +1,16 @@
+{
+    "quoteId": "8b011e74-4491-48a3-8802-f882e2f8d39e",
+    "sourceAmount": "100",
+    "destinationAmount": "86.593608",
+    "sourceAsset": "MXN",
+    "destinationAsset": "CETES:GC3CW7EDYRTWQ635VDIGY6S4ZUF5L6TQ7AA4MWS7LEQDBLUSZXV7UPS4",
+    "sourceRail": "spei",
+    "destinationRail": "stellar",
+    "rateAfterFees": "0.86593608",
+    "rateBeforeFees": "0.86593609112402165868",
+    "feeBps": 0,
+    "feeAmount": "0",
+    "fees": [],
+    "createdAt": "2026-12-21T22:53:48.018232911Z",
+    "expiresAt": "2026-12-21T22:55:48.018232911Z"
+}

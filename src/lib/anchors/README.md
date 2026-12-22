@@ -6,7 +6,7 @@ A portable, framework-agnostic TypeScript library for integrating fiat on/off ra
 
 ```text
 anchors/
-├── etherfuse/       Etherfuse: API key; Mexico (SPEI/CETES) + Brazil (PIX/TESOURO)
+├── etherfuse/       Etherfuse: API key; Mexico (SPEI/CETES), Brazil coming soon
 ├── koywe/           Koywe: clientId/secret; Argentina, Mexico, Colombia (USDC)
 ├── manteca/         Manteca: API key; Brazil, Argentina, Colombia (USDC)
 ├── chipper/         Chipper: API key; Ghana, Kenya mobile money (USDC)
@@ -53,45 +53,42 @@ All three SEP anchors above pass, with one known gap: the test anchor's 403 for 
 
 ## Etherfuse
 
-API-key authenticated. Iframe-based hosted KYC + bank-account registration. Deferred signing on off-ramp.
+API-key authenticated, organization-scoped (v2 API). Mexico only (MXN over SPEI, CETES on Stellar); Brazil is coming soon.
 
 ```typescript
-import { EtherfuseClient } from 'path/to/anchors/etherfuse';
+import { EtherfuseClient, generateTestClabe } from 'path/to/anchors/etherfuse';
 
 const anchor = new EtherfuseClient({
     apiKey: process.env.ETHERFUSE_API_KEY!,
     baseUrl: 'https://api.sand.etherfuse.com',
 });
 
-const customer = await anchor.createCustomer({
-    publicKey: 'GXYZ...',
+const org = await anchor.ensureOrganization({
+    stellarPublicKey: 'GXYZ...',
     email: 'user@example.com',
-    country: 'MX',
+    displayName: 'Ada',
 });
 
-const kycUrl = await anchor.getKycUrl({
-    customerId: customer.id,
-    publicKey: 'GXYZ...',
-});
-// embed kycUrl in an iframe
+// Sandbox KYC over the API
+await anchor.submitVerification(org.id, {/* personal data, curp */});
+await anchor.submitOccupation(org.id);
+await anchor.simulateKycApproval(org.id);
 
-const quote = await anchor.getQuote({
-    fromAsset: 'MXN',
-    toAsset: 'CETES',
-    sourceAmount: '1000',
-    customerId: customer.id,
-    stellarAddress: 'GXYZ...',
-});
+const bank = await anchor.registerClabe(org.id, { clabe: generateTestClabe(), label: 'SPEI' });
+const wallet = await anchor.registerStellarWallet(org.id, { address: 'GXYZ...', label: 'Stellar' });
 
-const order = await anchor.createOnRampOrder({
-    customerId: customer.id,
-    quoteId: quote.id,
-    publicKey: 'GXYZ...',
+const quote = await anchor.createQuote(org.id, {
+    sourceAccountId: bank.id,
+    destinationAccountId: wallet.id,
+    sourceAsset: 'MXN',
+    destinationAsset: await anchor.cetesAssetId(),
+    sourceAmount: '100',
 });
-// order.deposit is a discriminated union: { rail: 'spei', clabe, ... } | { rail: 'pix', pixCode, ... }
+const order = await anchor.createOrder(org.id, quote.quoteId);
+// On-ramp: order.fundingInstructions holds the SPEI deposit details.
 ```
 
-Off-ramp uses **deferred signing**: `createOffRampOrder()` returns immediately with no XDR. Poll `getOffRampOrder()` until `burnTransaction` is populated, then sign with the user's wallet and submit to Stellar. The anchor pays out fiat once the burn is confirmed.
+Off-ramp (CETES to MXN) funds the order from the user's wallet. `fundingInstructions.destination` is absent on the create response; poll `getOrder()` until it appears, then sign `destination.preparedTransaction.transaction` (a payment of CETES to Etherfuse) with the user's wallet and submit it to Stellar. Check that the transaction's source is the user's account before signing. Once `preparedTransaction.refreshAfter` has passed, call `refreshFundingInstructions()` for a fresh one. Etherfuse pays out MXN after the payment confirms.
 
 See [`etherfuse/README.md`](etherfuse/README.md) for the complete reference. Koywe, Manteca, and Chipper follow the same server-side pattern; see their READMEs.
 
